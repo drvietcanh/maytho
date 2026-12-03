@@ -7,10 +7,10 @@
  */
 
 const CACHE_PREFIX = 'vent-assist-';
-const CACHE_VERSION = 'v1.5.9';
+const CACHE_VERSION = 'v1.11.1';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
-const REQUIRED_ASSETS = ['./index.html', './manifest.json', './profiles.js'];
+const REQUIRED_ASSETS = ['./index.html', './manifest.json', './profiles.js', './devices.js', './prognosis.js', './emergency.js', './vent-tools.js', './diagrams.js'];
 const OPTIONAL_ASSETS = ['./', './icon.svg', './icon-192.png', './icon-512.png'];
 
 const SCOPE_URL = self.registration.scope;

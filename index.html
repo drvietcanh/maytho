@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<meta name="description" content="Hỗ trợ bác sĩ trực cài đặt ban đầu máy thở TECME Neumovent TS cho người lớn.">
+<meta name="description" content="Hỗ trợ bác sĩ trực cài đặt ban đầu máy thở cấp cứu người lớn (Neumovent TS, PB 840, Dräger Evita, Mindray SV, Hamilton) và xử trí cấp cứu tại giường.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Cài Đặt Ban Đầu Máy Thở Cấp Cứu</title>
 <style>
-  /* Phiên bản 1.5.9. Khi sửa tệp này, nhớ tăng CACHE_VERSION trong sw.js. */
+  /* Phiên bản 1.11.1. Khi sửa tệp này, nhớ tăng CACHE_VERSION trong sw.js. */
   :root {
-    --bg: #07131f; --panel: #102235; --panel-2: #091827; --panel-3: #163047;
+    --bg: #07131f; --panel: #102235; --panel-2: #091827; --panel-3: #163047; --panel-sub: #0c1c2c;
     --line: #38566e; --line-strong: #66849a; --text: #f7fbff; --muted: #b9cad8;
     --blue: #0891b2; --blue-light: #67e8f9; --green: #22c55e; --green-soft: #bbf7d0;
     --amber: #f59e0b; --red: #f05252; --radius: 12px; --shadow: 0 10px 30px rgba(0, 0, 0, .18);
@@ -130,6 +130,33 @@
   .emergency-grid button { min-height: 66px; }
   .emergency-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
+  .stats-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95rem; }
+  .stats-table th, .stats-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  .stats-table th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  .stats-table td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stats-note { font-size: .82rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  .drug-card { background: var(--panel-sub); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .drug-prefer { border-left: 4px solid var(--green); }
+  .drug-caution { border-left: 4px solid var(--amber); }
+  .drug-avoid { border-left: 4px solid var(--red); background: #241219; }
+  .pill-badge { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--panel-3); color: var(--blue-light); border: 1px solid var(--line); }
+  .pill-prefer { background: #14532d; color: #bbf7d0; border-color: #22c55e; }
+  .pill-avoid { background: #7f1d1d; color: #fecaca; border-color: #ef4444; }
+  .pill-caution { background: #78350f; color: #fde68a; border-color: #f59e0b; }
+  .call-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .call-actions button { min-height: 48px; font-size: .92rem; padding: 8px 10px; }
+  .calc-result-box { background: #072030; border: 2px solid var(--blue-light); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+  .quick-dose-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .quick-dose-btn { min-height: 44px; padding: 6px 10px; font-size: .88rem; }
+  @media (max-width: 620px) { .call-actions { grid-template-columns: 1fr; } }
+  .peep-row-active { background: #0c4a6e; color: #fff; font-weight: 800; }
+  .wave-card { background: var(--panel-sub); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 10px 0; }
+  .wave-svg { width: 100%; height: auto; display: block; background: #06101a; border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; }
+  .diagram-box { margin: 10px 0; }
+  .diagram-box svg { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); background: #06101a; }
+  .diagram-toggle { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-sub); padding: 4px 10px; }
+  .diagram-toggle summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; color: var(--blue-light); font-size: .92rem; }
+
   .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, .94); overflow-y: auto; z-index: 10; padding: env(safe-area-inset-top, 0px) 10px env(safe-area-inset-bottom, 0px); }
   .modal-body { background: var(--panel); max-width: 680px; margin: 16px auto; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line-strong); box-shadow: var(--shadow); }
   .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -164,8 +191,29 @@
 <div class="wrap">
 
   <header>
-    <h1>Thiết lập máy thở cấp cứu</h1>
-    <p class="muted small">Neumovent TS · VC-A/C (VCV) · Người lớn</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h1>Thiết lập máy thở cấp cứu</h1>
+        <p id="header-sub" class="muted small">Neumovent TS · VC-A/C (VCV) · Người lớn</p>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="open-guide" class="btn-small" data-open="m-guide">Hướng dẫn</button>
+        <button type="button" id="toggle-sim-btn" class="btn-small" style="background:#334155;border-color:#64748b;color:#fde68a;">Mô phỏng luyện tập</button>
+      </div>
+    </div>
+    <!-- SIMULATION BANNER -->
+    <div id="sim-banner" class="alert" style="background:#78350f;color:#fef3c7;border:2px dashed #f59e0b;margin-top:10px;padding:10px 14px;border-radius:var(--radius);font-size:.9rem;" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong>⚠ CHẾ ĐỘ MÔ PHỎNG / TẬP HUẤN</strong> — Không dùng cho bệnh nhân thật. Dữ liệu tập không tính vào ca lâm sàng.
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="sim-load-copd" class="btn-small" style="min-height:44px;font-size:.88rem;padding:8px 12px;">Nạp ca COPD</button>
+          <button type="button" id="sim-load-ards" class="btn-small" style="min-height:44px;font-size:.88rem;padding:8px 12px;">Nạp ca ARDS</button>
+          <button type="button" id="sim-exit-btn" class="btn-small" style="min-height:44px;font-size:.88rem;padding:8px 12px;background:#b91c1c;border-color:#f87171;color:#fff;">Thoát mô phỏng</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <!-- THANH TRẠNG THÁI -->
@@ -216,6 +264,10 @@
         <span id="pbw-val" class="pbw-value" aria-live="polite">—</span>
       </div>
       <p id="pbw-note" class="muted small">Chọn giới tính để tính PBW.</p>
+      <details class="diagram-toggle">
+        <summary>Xem hình minh họa cách đo chiều cao khi nằm</summary>
+        <div id="fig-pbw-measure" class="diagram-box"></div>
+      </details>
     </section>
 
     <section class="card" aria-labelledby="h-now">
@@ -239,6 +291,14 @@
       <select id="clinical-profile"></select>
       <div id="profile-summary" class="detail" aria-live="polite"></div>
       <p class="muted small">Profile không đổi thông số máy. Xem ngưỡng cảnh báo ở Cài đặt khởi đầu.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-device-model">
+      <h2 id="h-device-model">Dòng máy thở tại giường</h2>
+      <label class="lbl" for="device-model">Chọn máy thở đang sử dụng</label>
+      <select id="device-model"></select>
+      <div id="device-summary" class="detail" aria-live="polite"></div>
+      <p class="muted small">Tất cả 5 dòng máy đều dùng chung chế độ <strong>Kiểm soát thể tích VC-A/C (VCV)</strong> bảo vệ phổi. Chọn dòng máy để xem quy ước phím bấm, cách nhập VT và nguồn khí.</p>
     </section>
 
     <section class="card" aria-labelledby="h-mode">
@@ -298,6 +358,7 @@
       <div class="measurement-grid">
         <div class="field"><label class="lbl" for="in-vt-set">VT cài trên máy (mL)</label><input type="number" id="in-vt-set" min="50" max="2500" step="1" inputmode="numeric"><p id="in-vt-set-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-vt-act">VT đo được (mL)</label><input type="number" id="in-vt-act" min="50" max="2500" step="5" inputmode="numeric"><p id="in-vt-act-error" class="field-error" role="alert" hidden></p></div>
+        <div class="field"><label class="lbl" for="in-rr-act">Tần số thở thực tế f (lần/phút)</label><input type="number" id="in-rr-act" min="4" max="60" step="1" inputmode="numeric"><p id="in-rr-act-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-peep-act">PEEP cài trên máy (cmH₂O)</label><input type="number" id="in-peep-act" min="0" max="30" step="1" inputmode="numeric"><p id="in-peep-act-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-autopeep">Auto-PEEP đo được (cmH₂O)</label><input type="number" id="in-autopeep" min="0" max="30" step="1" inputmode="numeric"><p id="in-autopeep-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-spo2">SpO₂ (%)</label><input type="number" id="in-spo2" min="50" max="100" step="1" inputmode="numeric"><p id="in-spo2-error" class="field-error" role="alert" hidden></p></div>
@@ -306,7 +367,8 @@
         <div class="field"><label class="lbl" for="in-ppeak">Ppeak (cmH₂O)</label><input type="number" id="in-ppeak" min="0" max="80" step="1" inputmode="numeric"><p id="in-ppeak-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-pplat">Pplat (cmH₂O)</label><input type="number" id="in-pplat" min="0" max="80" step="1" inputmode="numeric"><p id="in-pplat-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-hr">Nhịp tim (lần/phút)</label><input type="number" id="in-hr" min="20" max="250" step="1" inputmode="numeric"><p id="in-hr-error" class="field-error" role="alert" hidden></p></div>
-        <div class="field"><label class="lbl" for="in-sbp">Huyết áp tâm thu (mmHg)</label><input type="number" id="in-sbp" min="40" max="300" step="1" inputmode="numeric"><p id="in-sbp-error" class="field-error" role="alert" hidden></p></div>
+        <div class="field"><label class="lbl" for="in-sbp">Huyết áp tâm thu SBP (mmHg)</label><input type="number" id="in-sbp" min="40" max="300" step="1" inputmode="numeric"><p id="in-sbp-error" class="field-error" role="alert" hidden></p></div>
+        <div class="field"><label class="lbl" for="in-dbp">Huyết áp tâm trương DBP (mmHg)</label><input type="number" id="in-dbp" min="20" max="200" step="1" inputmode="numeric"><p id="in-dbp-error" class="field-error" role="alert" hidden></p></div>
         <div class="field"><label class="lbl" for="in-cuff">Áp lực bóng chèn Cuff (cmH₂O)</label><input type="number" id="in-cuff" min="0" max="60" step="1" inputmode="numeric"><p id="in-cuff-error" class="field-error" role="alert" hidden></p></div>
       </div>
 
@@ -320,11 +382,20 @@
       </div>
       <div id="derived-metrics" class="card-subsection" aria-live="polite">
         <h3>Chỉ số tính toán</h3>
+        <div id="vent-pressure-bar" class="diagram-box" aria-live="polite"></div>
         <p id="pf-value" class="small">S/F: cần SpO₂ và FiO₂ trên máy để tính.</p>
         <p id="driving-value" class="small">ΔP: thiếu Pplat hoặc PEEP.</p>
+        <p id="resist-value" class="small">Ppeak − Pplat: cần Ppeak và Pplat để đánh giá sức cản đường thở.</p>
         <p id="cstat-value" class="small">Cstat: thiếu Pplat, PEEP hoặc VT.</p>
         <p id="ve-value" class="small">VE: thiếu VT hoặc tần số thở.</p>
-        <p class="muted small">Chưa có khí máu: dùng S/F (SpO₂/FiO₂), Cstat và VE để theo dõi oxy hóa và thông khí.</p>
+        <p id="map-value" class="small">MAP: cần SBP và DBP để tính.</p>
+        <p id="si-value" class="small">Shock Index (HR/SBP): cần nhịp tim và SBP để tính.</p>
+        <p class="muted small">Chưa có khí máu: dùng S/F (SpO₂/FiO₂), Cstat và VE để theo dõi cơ học phổi.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="btn-small" data-open="m-peep-table" style="min-height:44px;">Bảng PEEP / FiO₂ (ARDSNet)</button>
+          <button type="button" class="btn-small" data-open="m-waveforms" style="min-height:44px;">Đọc sóng thở &amp; Auto-PEEP</button>
+          <button type="button" class="btn-small" data-open="m-prognosis" style="min-height:44px;background:#075b72;border-color:var(--blue-light);color:#fff;">Tiên lượng tử vong (SOFA / APACHE II) →</button>
+        </div>
       </div>
     </section>
 
@@ -333,11 +404,16 @@
     <section class="card" aria-labelledby="h-em">
       <h2 id="h-em">Checklist cấp cứu</h2>
       <div class="emergency-grid">
-        <button type="button" data-open="m-dope" aria-haspopup="dialog">DOPE</button>
+        <button type="button" data-open="m-dope" aria-haspopup="dialog">DOPE (tụt SpO₂ / tăng áp)</button>
+        <button type="button" data-open="m-troubleshoot" aria-haspopup="dialog">Báo động &amp; Chống máy</button>
+        <button type="button" data-open="m-waveforms" aria-haspopup="dialog">Đọc sóng thở &amp; Auto-PEEP</button>
+        <button type="button" data-open="m-peep-table" aria-haspopup="dialog">Bảng PEEP / FiO₂ (ARDSNet)</button>
+        <button type="button" data-open="m-airway" aria-haspopup="dialog">Chăm sóc đường thở &amp; VAP</button>
+        <button type="button" data-open="m-rsi" aria-haspopup="dialog">Đặt NKQ (RSI &amp; Cỡ ống)</button>
         <button type="button" data-open="m-lemon" aria-haspopup="dialog">LEMON (đặt NKQ khó)</button>
         <button type="button" data-open="m-moans" aria-haspopup="dialog">MOANS (bóp bóng khó)</button>
         <button type="button" data-open="m-hop" aria-haspopup="dialog">HOP (huyết động)</button>
-        <button type="button" data-open="m-airway" aria-haspopup="dialog">Chăm sóc đường thở</button>
+        <button type="button" data-open="m-drugs" aria-haspopup="dialog">An thần chống máy &amp; Vận mạch</button>
       </div>
     </section>
   </div>
@@ -358,17 +434,44 @@
     </section>
 
     <section class="card" aria-labelledby="h-call-now">
-      <h2 id="h-call-now">Liên lạc Hồi sức</h2>
+      <h2 id="h-call-now">Liên lạc Hồi sức &amp; Leo thang</h2>
       <button type="button" id="call-specialist" class="btn-go btn-full">Ghi giờ gọi Hồi sức</button>
-      <p id="call-status" class="muted small" aria-live="polite">Chưa ghi giờ gọi.</p>
+      <div class="call-actions">
+        <button type="button" id="call-connected">Đã kết nối Hồi sức</button>
+        <button type="button" id="call-no-answer">Chưa liên lạc được</button>
+        <button type="button" id="call-escalate" style="border-color:var(--amber);color:#fde68a;">Báo trưởng trực / lãnh đạo</button>
+      </div>
+      <p id="call-status" class="muted small" aria-live="polite" style="margin-top:8px;">Chưa ghi giờ gọi.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-transport-sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 id="h-transport-sec" style="margin:0;">Vận chuyển bệnh nhân thở máy &amp; Bình Oxy</h2>
+        <button type="button" class="btn-small btn-go" data-open="m-transport">Tính bình Oxy &amp; Checklist vận chuyển</button>
+      </div>
+      <p class="muted small" style="margin-top:6px;">Tính nhanh thời gian bình Oxy di động (bar) theo VE/FiO₂ hiện tại và rà soát 6 bước an toàn trước khi đi chụp CT / chuyển ICU / chuyển tuyến.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-prognosis-sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 id="h-prognosis-sec" style="margin:0;">Tiên lượng nặng & Thang điểm tử vong</h2>
+        <button type="button" class="btn-small btn-go" data-open="m-prognosis" style="background:#075b72;border-color:var(--blue-light);color:#fff;">Đánh giá SOFA / APACHE II</button>
+      </div>
+      <p class="muted small" style="margin-top:6px;">Áp dụng các thang điểm hồi sức chuẩn quốc tế (SOFA, SOFA-2, APACHE II) để ước tính tỷ lệ tử vong khách quan và lấy mẫu câu chuẩn y đức tư vấn, giải thích cho gia đình bệnh nhân.</p>
+      <div id="prognosis-summary-card" class="detail" style="margin-top:8px;" aria-live="polite">
+        Chưa nhập thang điểm. Bấm nút phía trên để đánh giá tiên lượng tử vong.
+      </div>
     </section>
 
     <section class="card" aria-labelledby="h-sbar">
-      <h2 id="h-sbar">SBAR</h2>
+      <h2 id="h-sbar">SBAR & Báo cáo phiên</h2>
       <textarea id="sbar" readonly aria-label="Tóm tắt chuyển giao"></textarea>
-      <button type="button" id="copy-sbar" class="btn-go btn-full">Sao chép SBAR</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <button type="button" id="copy-sbar" class="btn-go" style="flex:1;min-width:140px;">Sao chép SBAR</button>
+        <button type="button" id="export-summary-btn" class="btn-go" style="flex:1;min-width:140px;background:#0369a1;border-color:#38bdf8;">Xuất tóm tắt phiên</button>
+      </div>
       <p id="copy-msg" class="muted small" aria-live="polite"></p>
-      <p class="muted small">Đối chiếu số trên máy trước khi dán vào hồ sơ.</p>
+      <p class="muted small">Đối chiếu số trên máy trước khi dán vào hồ sơ / báo cáo.</p>
     </section>
 
     <section class="card" aria-labelledby="h-call">
@@ -389,21 +492,23 @@
     </section>
 
     <section class="card" aria-labelledby="h-dev">
-      <h2 id="h-dev">Neumovent TS</h2>
-      <ul class="small">
-        <li>Không có EtCO₂. <span class="tag">Technical Manual</span></li>
-        <li>PRVC, SIMV, VSV là tùy chọn; mặc định VC-A/C. <span class="tag">Technical Manual</span></li>
-        <li>Insp/Exp Pause: tối đa 7 giây. <span class="tag">Technical Manual</span></li>
-        <li>Không chọn nhóm bệnh nhân trong 30 giây: PCV 10 cmH₂O, f 20. <span class="tag">Technical Manual</span></li>
-        <li>Peak flow, trigger, PBW: đối chiếu Operator's Manual tại khoa.</li>
-      </ul>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 id="h-dev" style="margin:0;">Hướng dẫn máy tại giường</h2>
+        <button type="button" class="btn-small" data-open="m-device-compare" style="font-size:.82rem;">Đối chiếu 5 máy thở</button>
+      </div>
+      <div id="device-detail-box" class="small" style="margin-top:10px;"></div>
     </section>
   </div>
   </main>
 
   <footer>
-    <p>v1.5.9 · Lưu tạm trong tab · Offline sau lần tải đầu</p>
-    <button type="button" id="clear-session" class="btn-small">Xóa dữ liệu phiên này</button>
+    <p>v1.11.1 · Lưu tạm trong tab · Offline sau lần tải đầu</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button type="button" id="clear-session" class="btn-small">Xóa dữ liệu phiên này</button>
+      <button type="button" id="open-stats" class="btn-small" data-open="m-stats">Thống kê sử dụng</button>
+      <button type="button" id="open-prognosis" class="btn-small" data-open="m-prognosis">Tiên lượng SOFA / APACHE II</button>
+      <button type="button" id="open-evidence" class="btn-small" data-open="m-evidence">Nguồn tham khảo</button>
+    </div>
     <p id="session-msg" class="muted small" aria-live="polite"></p>
   </footer>
 </div>
@@ -413,6 +518,7 @@
   <div class="modal-body">
     <div class="modal-head"><h2 id="t-dope">Checklist DOPE</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
     <p class="muted">SpO₂ tụt hoặc Ppeak tăng đột ngột.</p>
+    <div id="fig-dope" class="diagram-box"></div>
     <ul>
       <li><strong>D – Displacement:</strong> tuột hoặc vào phế quản gốc phải.</li>
       <li><strong>O – Obstruction:</strong> đờm, gập ống, cắn ống.</li>
@@ -427,6 +533,7 @@
 <div id="m-lemon" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-lemon" hidden>
   <div class="modal-body">
     <div class="modal-head"><h2 id="t-lemon">LEMON – đặt NKQ khó</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <div id="fig-lemon" class="diagram-box"></div>
     <ul>
       <li><strong>L:</strong> hàm nhỏ, cằm lẹm, bướu cổ, chấn thương mặt.</li>
       <li><strong>E (3-3-2):</strong> há miệng ≥3; cằm–xương móng ≥3; móng–giáp ≥2 khoát ngón.</li>
@@ -472,6 +579,7 @@
   <div class="modal-body">
     <div class="modal-head"><h2 id="t-airway">Chăm sóc đường thở & phòng ngừa VAP</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
     <p class="muted">Checklist an toàn đường thở & điều dưỡng hồi sức.</p>
+    <div id="fig-airway" class="diagram-box"></div>
     <ul>
       <li><strong>Áp lực bóng chèn (Cuff):</strong> duy trì 20–30 cmH₂O (đo bằng đồng hồ chuyên dụng mỗi ca trực). &lt;20: nguy cơ rò khí, hít sặc; &gt;30: nguy cơ hoại tử niêm mạc.</li>
       <li><strong>Vị trí cố định ống NKQ:</strong> kiểm tra vạch sâu ngang răng/khóe môi (nam: 21–23 cm, nữ: 19–21 cm); cố định chắc chắn.</li>
@@ -483,6 +591,647 @@
   </div>
 </div>
 
+<!-- MODAL STATS -->
+<div id="m-stats" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-stats" hidden>
+  <div class="modal-body">
+    <div class="modal-head"><h2 id="t-stats">Thống kê sử dụng ẩn danh</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted">Phục vụ báo cáo cải tiến & quản lý chất lượng. Toàn bộ số liệu lưu trên trình duyệt máy này, không gửi đi đâu, không chứa thông tin định danh bệnh nhân.</p>
+    <table class="stats-table">
+      <tbody>
+        <tr><th>Chỉ số</th><th style="text-align:right">Giá trị</th></tr>
+        <tr><td>Lần đầu ghi nhận</td><td id="st-first">—</td></tr>
+        <tr><td>Lần dùng gần nhất</td><td id="st-last">—</td></tr>
+        <tr><td>Tổng số phiên sử dụng</td><td id="st-sessions">0</td></tr>
+        <tr><td>Số ca hoàn tất checklist trước nối</td><td id="st-checklists">0</td></tr>
+        <tr><td>Số ca ghi giờ nối máy thở</td><td id="st-intubations">0</td></tr>
+        <tr><td>Số ca xuất/sao chép SBAR</td><td id="st-sbar">0</td></tr>
+        <tr><td>Số ca xuất hiện cảnh báo đỏ</td><td id="st-red">0</td></tr>
+        <tr><td>Số ca Hồi sức đến hỗ trợ</td><td id="st-spec">0</td></tr>
+        <tr><td>Số ca Hồi sức đến trong 30 phút</td><td id="st-spec-intime">0</td></tr>
+        <tr><td>Số phiên mô phỏng / tập huấn</td><td id="st-sim">0</td></tr>
+      </tbody>
+    </table>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" id="copy-stats-btn" class="btn-small">Sao chép thống kê</button>
+      <button type="button" id="reset-stats-btn" class="btn-small" style="color:#f87171;border-color:#7f1d1d;">Đặt lại thống kê</button>
+    </div>
+    <p id="stats-msg" class="muted small" style="margin-top:8px;" aria-live="polite"></p>
+    <p class="stats-note">Gợi ý cho báo cáo sáng kiến: Báo cáo có thể trích xuất tỷ lệ tuân thủ checklist (checklists/sessions), tỷ lệ hồi sức đến đúng giờ (specInTime/intubations), và tần suất gặp cảnh báo đỏ nguy cơ cao.</p>
+    <button type="button" class="close-btn btn-full" style="margin-top:14px;" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL EVIDENCE -->
+<div id="m-evidence" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-evidence" hidden>
+  <div class="modal-body" style="max-width:720px;">
+    <div class="modal-head"><h2 id="t-evidence">Nguồn tham khảo lâm sàng & Y học chứng cứ</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted">Toàn bộ thông số cài đặt ban đầu, khoảng an toàn và công thức tính toán đều dựa trên các hướng dẫn điều trị quốc tế và phác đồ Bộ Y tế:</p>
+    
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;font-size:.92rem;line-height:1.6;">
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>1. Cân nặng lý tưởng (PBW - Predicted Body Weight):</strong>
+        <div>Công thức Devine BJ (1974): <em>Gentamicin therapy</em>. Drug Intell Clin Pharm 8:650–655. Nam: 50 + 0.91 × (chiều cao − 152.4); Nữ: 45.5 + 0.91 × (chiều cao − 152.4). Cài đặt thể tích lưu thông VT bắt buộc tính theo PBW, tuyệt đối không dùng cân nặng thực tế để tránh barotrauma/volutrauma.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>2. Thông khí bảo vệ phổi (Lung-Protective Ventilation):</strong>
+        <div>ARDSNet (2000): <em>Ventilation with lower tidal volumes</em>. N Engl J Med 342:1301–1308. Hướng dẫn quốc tế ATS/ESICM/SCCM (2017): Khởi đầu VT 6 mL/kg PBW, kiểm soát áp lực cao nguyên Pplat ≤ 30 cmH₂O.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>3. Mục tiêu SpO₂ & Kiểm soát oxy:</strong>
+        <div>• Bệnh nhân cấp cứu chung: SpO₂ 92–96% (BTS Guideline for Oxygen Use in Adults, Thorax 2017).</div>
+        <div>• Đợt cấp COPD: SpO₂ 88–92% (GOLD Report 2024; Austin et al., BMJ 2010 nhằm phòng ngừa ứ trệ CO₂ và toan hô hấp nặng do mất phản xạ co mạch do thiếu oxy).</div>
+        <div>• Tránh ngộ độc oxy: Cân nhắc giảm dần FiO₂ về ≤60% sớm khi SpO₂ đã đạt đích an toàn.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>4. Thay thế P/F bằng S/F khi chưa có khí máu động mạch:</strong>
+        <div>Rice TW et al. (2007): <em>Comparison of the SpO₂/FiO₂ ratio and the PaO₂/FiO₂ ratio in patients with ALI/ARDS</em>. CHEST 132(2):410–417. Sửa đổi Kigali (Lancet Respir Med 2016): S/F ≤ 315 tương đương P/F ≤ 300 (ARDS nhẹ); S/F ≤ 235 tương đương P/F ≤ 200 (ARDS vừa); S/F ≤ 150 tương đương P/F ≤ 100 (ARDS nặng) khi SpO₂ ≤ 97%.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>5. Cơ học phổi & Áp lực đẩy (Driving Pressure):</strong>
+        <div>• Amato MB et al. (2015): <em>Driving pressure and survival in the ARDS</em>. N Engl J Med 372:747–755: ΔP = Pplat − Total PEEP (mục tiêu ≤ 14–15 cmH₂O).</div>
+        <div>• Độ giãn nở tĩnh Cstat = VT / (Pplat − Total PEEP). Giá trị bình thường 50–80 mL/cmH₂O; &lt;30 mL/cmH₂O gợi ý phổi rất cứng / tổn thương phế nang lan tỏa.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>6. An toàn đường thở & Dự phòng viêm phổi thở máy (VAP):</strong>
+        <div>Áp lực cuff bóng chèn duy trì 20–30 cmH₂O (Lorente L et al., Crit Care 2014); nâng cao đầu giường 30°–45° chống hít sặc dịch vị (Hướng dẫn kiểm soát nhiễm khuẩn Bộ Y tế; CDC/SHEA Guidelines).</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>7. Thiết bị máy thở:</strong>
+        <div>Operator's Manual chính thức của 5 dòng máy: TECME Neumovent TS, Puritan Bennett 840/980, Dräger Evita (2 dura/V300/V500), Mindray SV300/SV600 và Hamilton-C1/C3.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>8. Đặt nội khí quản chuỗi nhanh (RSI) &amp; Cỡ ống:</strong>
+        <div>Walls RM et al. <em>Manual of Emergency Airway Management</em> (6th ed.): quy trình 7P, lựa chọn Ketamine/Etomidate khi tụt huyết áp và Rocuronium theo PBW ở người béo phì.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>9. Vận mạch &amp; An thần sau đặt ống:</strong>
+        <div>Surviving Sepsis Campaign (Evans L et al., Intensive Care Med 2021): Noradrenaline đầu tay giữ MAP ≥ 65 mmHg; SCCM PADIS Guidelines (Devlin JW et al., Crit Care Med 2018): chiến lược giảm đau trước (Analgesia-First) và mục tiêu RASS.</div>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);border-left:4px solid var(--blue-light);">
+        <strong>10. Thang điểm tiên lượng SOFA, SOFA-2 &amp; APACHE II:</strong>
+        <div>Vincent JL et al. (Intensive Care Med 1996); Ferreira FL et al. (JAMA 2001); Ranzani OT et al. (SOFA-2, JAMA 2025); Knaus WA et al. (APACHE II, Crit Care Med 1985).</div>
+      </div>
+    </div>
+
+    <button type="button" class="close-btn btn-full" style="margin-top:16px;" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL GUIDE -->
+<div id="m-guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-guide" hidden>
+  <div class="modal-body" style="max-width:700px;">
+    <div class="modal-head"><h2 id="t-guide">Hướng dẫn sử dụng & Quy trình vận hành</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted">Hỗ trợ kíp trực Cấp cứu cài đặt an toàn các dòng máy thở phổ biến tại Việt Nam (Neumovent TS, PB 840, Dräger Evita, Mindray SV, Hamilton) trong 30 phút đầu khi chờ Hồi sức (ICU) đến.</p>
+    <div id="fig-workflow" class="diagram-box"></div>
+    
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;font-size:.92rem;line-height:1.6;">
+      <div style="background:var(--panel-sub);padding:12px 14px;border-radius:var(--radius);">
+        <h3 style="margin:0 0 6px;color:var(--blue-light);font-size:1.05rem;">Quy trình 3 bước lâm sàng</h3>
+        <ul style="margin:0;padding-left:20px;">
+          <li><strong>Bước 1 – Thiết lập ban đầu (Tab 1):</strong> Chọn Giới tính và Chiều cao (đo khi nằm) để tính PBW. Chọn Profile bệnh học phù hợp (Mặc định hoặc COPD). Rà soát đủ Checklist 7 bước trước khi bấm <em>"Ghi giờ nối máy · đếm 30 phút"</em>.</li>
+          <li><strong>Bước 2 – Đánh giá sau nối (Tab 2):</strong> Nhập các thông số thực tế đo trên máy thở và monitor (SpO₂, FiO₂, Ppeak, Pplat, PEEP, Auto-PEEP, Áp lực cuff). Hệ thống sẽ tự động tính tỷ lệ S/F (thay P/F), Driving Pressure (ΔP), Cstat và Thể tích phút (VE), đồng thời cảnh báo ngay nếu có nguy cơ chấn thương phổi.</li>
+          <li><strong>Bước 3 – Chuyển giao SBAR (Tab 3):</strong> Báo cáo SBAR đã được tạo tự động với đầy đủ dữ kiện lâm sàng. Bấm <em>"Sao chép SBAR"</em> để bàn giao cho bác sĩ Hồi sức hoặc dán vào hồ sơ bệnh án. Đánh dấu <em>"Hồi sức đã đến"</em> để dừng đồng hồ đếm ngược.</li>
+        </ul>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:12px 14px;border-radius:var(--radius);border-left:4px solid #ef4444;">
+        <h3 style="margin:0 0 6px;color:#f87171;font-size:1.05rem;">Nguyên tắc an toàn sống còn</h3>
+        <ul style="margin:0;padding-left:20px;">
+          <li><strong>Bảo vệ phổi:</strong> Tuyệt đối không nâng Pmax để cố đạt thể tích VT. Nếu Pplat &gt; 30 cmH₂O hoặc SpO₂ tụt: gọi Hồi sức ngay.</li>
+          <li><strong>Xử trí sự cố:</strong> Khi có tụt oxy hoặc tăng áp lực đường thở đột ngột, mở ngay mục <em>Checklist cấp cứu</em> ở cuối trang để tra cứu nhanh DOPE, LEMON, MOANS, HOP và AIRWAY.</li>
+          <li><strong>Bảo mật & xóa phiên:</strong> Sau khi hoàn thành ca cấp cứu, luôn bấm <em>"Xóa dữ liệu phiên này"</em> để bảo vệ thông tin trên máy tính / máy tính bảng dùng chung.</li>
+        </ul>
+      </div>
+
+      <div style="background:var(--panel-sub);padding:10px 14px;border-radius:var(--radius);font-size:.85rem;color:var(--muted);">
+        <strong>Giới hạn trách nhiệm:</strong> Ứng dụng là công cụ hỗ trợ tính toán và checklist tham khảo nội bộ theo khuyến cáo của Bộ Y tế và các hội chuyên ngành; không thay thế phán đoán lâm sàng và quyết định trực tiếp của bác sĩ điều trị.
+      </div>
+    </div>
+
+    <button type="button" class="close-btn btn-full" style="margin-top:16px;" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL SESSION SUMMARY -->
+<div id="m-summary" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-summary" hidden>
+  <div class="modal-body" style="max-width:720px;">
+    <div class="modal-head"><h2 id="t-summary">Tóm tắt toàn bộ phiên cấp cứu</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted">Hồ sơ tổng hợp phục vụ biên bản hội chẩn, dán bệnh án điện tử và báo cáo sáng kiến cải tiến:</p>
+    <textarea id="summary-text" style="width:100%;height:320px;font-family:monospace;font-size:.88rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:10px;box-sizing:border-box;resize:vertical;" readonly></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" id="copy-summary-text-btn" class="btn-go" style="flex:1;">Sao chép toàn bộ tóm tắt</button>
+    </div>
+    <p id="summary-copy-msg" class="muted small" style="margin-top:6px;" aria-live="polite"></p>
+    <button type="button" class="close-btn btn-full" style="margin-top:14px;" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL DEVICE COMPARE -->
+<div id="m-device-compare" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-dev-comp" hidden>
+  <div class="modal-body" style="max-width:860px;">
+    <div class="modal-head"><h2 id="t-dev-comp">Bảng đối chiếu 5 dòng máy thở phổ biến tại Việt Nam</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted">Tất cả đều cài đặt theo chiến lược <strong>Thông khí bảo vệ phổi VC-A/C (VCV)</strong> ban đầu:</p>
+    
+    <div style="overflow-x:auto;">
+      <table class="stats-table" style="font-size:.88rem;min-width:680px;">
+        <thead>
+          <tr style="background:var(--panel-sub);">
+            <th>Dòng máy</th>
+            <th>Tên chế độ VCV</th>
+            <th>Đơn vị VT & Dòng</th>
+            <th>Phím đo Pplat</th>
+            <th>Phím đo Auto-PEEP</th>
+            <th>Nguồn khí</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TECME Neumovent TS</strong></td>
+            <td><code>VC-A/C</code></td>
+            <td>mL hoặc Lít (vd 0.380 L); f & I:E</td>
+            <td>[Insp Pause] (≤7s)</td>
+            <td>[Exp Pause]</td>
+            <td>Khí nén trung tâm / máy nén</td>
+          </tr>
+          <tr>
+            <td><strong>Puritan Bennett 840/980</strong></td>
+            <td><code>(A/C) - VCV</code></td>
+            <td>mL; Peak Flow (Vmax 40-60 L/p) giảm dần</td>
+            <td>Phím cứng [Inspiratory Hold]</td>
+            <td>Phím cứng [Expiratory Hold]</td>
+            <td>Khí nén áp lực cao / máy nén PB 806</td>
+          </tr>
+          <tr>
+            <td><strong>Dräger Evita (2 dura/V300/V500)</strong></td>
+            <td><code>VC-AC</code> hoặc <code>IPPV</code></td>
+            <td>Lít (Evita 2) hoặc mL; Ti (s) & f</td>
+            <td>[Insp. Hold] (hoặc bật Tpause)</td>
+            <td>[Exp. Hold] / PEEPi</td>
+            <td>Khí nén trung tâm / MedAir</td>
+          </tr>
+          <tr>
+            <td><strong>Mindray SV300/SV600</strong></td>
+            <td><code>V-A/C</code></td>
+            <td>mL; f & I:E (1:2) cảm ứng</td>
+            <td>Menu [Special Functions] -> Insp Hold</td>
+            <td>Menu [Special Functions] -> Exp Hold</td>
+            <td><strong>Turbine khí độc lập</strong> (chỉ cần Oxy)</td>
+          </tr>
+          <tr>
+            <td><strong>Hamilton-C1/C3/T1</strong></td>
+            <td><code>(S)CMV</code></td>
+            <td>Vt (mL); Rate, I:E, P-ramp (50ms)</td>
+            <td>Menu [Tools] -> Insp Hold (≤15s)</td>
+            <td>Menu [Tools] -> Exp Hold</td>
+            <td><strong>Turbine khí độc lập</strong> (cơ động 115)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="stats-note">Lưu ý: Mọi dòng máy thở đều phải tuân thủ công thức VT 6 mL/kg PBW theo chiều cao (Devine), kiểm soát áp lực Pplat ≤ 30 cmH₂O và Pmax 40 cmH₂O trong cấp cứu.</p>
+    <button type="button" class="close-btn btn-full" style="margin-top:14px;" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL PROGNOSIS & MORTALITY SCORING -->
+<div id="m-prognosis" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-prognosis" hidden>
+  <div class="modal-body" style="max-width:860px;">
+    <div class="modal-head"><h2 id="t-prognosis">Tiên lượng mức độ nặng & Tỷ lệ tử vong</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted">Thang điểm SOFA, SOFA-2 & APACHE II — Đánh giá nguy cơ tử vong khách quan phục vụ tư vấn giải thích cho gia đình bệnh nhân thở máy cấp cứu.</p>
+    
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:14px;margin-top:14px;">
+      <!-- KHỐI 1: SOFA & SOFA-2 -->
+      <div style="background:var(--panel-sub);padding:14px;border-radius:var(--radius);border-left:4px solid #6366f1;">
+        <h3 style="margin:0 0 10px;color:var(--blue-light);font-size:1.05rem;">1. Thang điểm suy đa tạng SOFA / SOFA-2</h3>
+        <div style="margin-bottom:8px;">
+          <label class="lbl" for="sofa-variant" style="margin-top:0;">Phiên bản thang điểm:</label>
+          <select id="sofa-variant" style="width:100%;font-size:.88rem;padding:6px;">
+            <option value="sofa2" selected>SOFA-2 (cập nhật 2025 — chuẩn hóa S/F, HFNC/NIV, vận mạch)</option>
+            <option value="sofa">SOFA chuẩn (1996 — tiêu chí kinh điển)</option>
+          </select>
+        </div>
+        <p id="sofa-variant-note" class="small muted" style="margin-top:0;">SOFA-2 dùng S/F thay PaO₂/FiO₂ khi chưa có khí máu và cập nhật phân tầng vận mạch/RRT.</p>
+        
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:.88rem;">
+          <div>
+            <label class="lbl" for="sofa-resp">Hô hấp (PaO₂/FiO₂ hoặc S/F):</label>
+            <select id="sofa-resp" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0">0đ: PaO₂/FiO₂ ≥ 400 hoặc S/F ≥ 400</option>
+              <option value="1">1đ: PaO₂/FiO₂ &lt; 400 hoặc S/F 315–399</option>
+              <option value="2">2đ: PaO₂/FiO₂ &lt; 300 hoặc S/F 221–314</option>
+              <option value="3" selected>3đ: PaO₂/FiO₂ &lt; 200 có thở máy (S/F 150–220)</option>
+              <option value="4">4đ: PaO₂/FiO₂ &lt; 100 có thở máy (S/F &lt; 150)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="sofa-coag">Đông máu (Tiểu cầu × 10³/μL):</label>
+            <select id="sofa-coag" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0" selected>0đ: Tiểu cầu ≥ 150</option>
+              <option value="1">1đ: Tiểu cầu 100–149</option>
+              <option value="2">2đ: Tiểu cầu 50–99</option>
+              <option value="3">3đ: Tiểu cầu 20–49</option>
+              <option value="4">4đ: Tiểu cầu &lt; 20</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="sofa-liver">Gan (Bilirubin toàn phần):</label>
+            <select id="sofa-liver" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0" selected>0đ: &lt; 20 μmol/L (&lt; 1.2 mg/dL)</option>
+              <option value="1">1đ: 20–32 μmol/L (1.2–1.9 mg/dL)</option>
+              <option value="2">2đ: 33–101 μmol/L (2.0–5.9 mg/dL)</option>
+              <option value="3">3đ: 102–204 μmol/L (6.0–11.9 mg/dL)</option>
+              <option value="4">4đ: &gt; 204 μmol/L (&gt; 12.0 mg/dL)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="sofa-cv">Tim mạch (Huyết áp & Vận mạch):</label>
+            <select id="sofa-cv" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0" selected>0đ: MAP ≥ 70 mmHg, không vận mạch</option>
+              <option value="1">1đ: MAP &lt; 70 mmHg, không vận mạch</option>
+              <option value="2">2đ: Dopamine ≤ 5 hoặc Dobutamine</option>
+              <option value="3">3đ: Noradrenaline ≤ 0.1 hoặc Dopamine &gt; 5</option>
+              <option value="4">4đ: Noradrenaline &gt; 0.1 hoặc Adrenaline &gt; 0.1</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="sofa-cns">Thần kinh (Thang điểm Glasgow GCS):</label>
+            <select id="sofa-cns" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0">0đ: GCS 15 (tỉnh táo)</option>
+              <option value="1">1đ: GCS 13–14 (lơ mơ nhẹ)</option>
+              <option value="2">2đ: GCS 10–12 (ngủ gà, lú lẫn)</option>
+              <option value="3" selected>3đ: GCS 6–9 (hôn mê nông / an thần)</option>
+              <option value="4">4đ: GCS &lt; 6 (hôn mê sâu)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="sofa-renal">Thận (Creatinine / Nước tiểu):</label>
+            <select id="sofa-renal" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0" selected>0đ: Creatinine &lt; 110 μmol/L (&lt; 1.2 mg/dL)</option>
+              <option value="1">1đ: 110–170 μmol/L (1.2–1.9 mg/dL)</option>
+              <option value="2">2đ: 171–299 μmol/L (2.0–3.4 mg/dL)</option>
+              <option value="3">3đ: 300–440 μmol/L hoặc nước tiểu &lt; 500 mL/ngày</option>
+              <option value="4">4đ: &gt; 440 μmol/L hoặc nước tiểu &lt; 200 mL/ngày</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;background:var(--panel);padding:10px;border-radius:var(--radius);border:1px solid var(--line);">
+          <div style="font-weight:700;font-size:1.05rem;color:var(--text);">Tổng điểm SOFA: <span id="sofa-total-score" style="color:var(--blue-light);">6</span> / 24 điểm</div>
+          <div id="sofa-mort-rate" style="font-size:.9rem;color:#fde68a;margin-top:3px;">Tỷ lệ tử vong: ~21.5%</div>
+        </div>
+      </div>
+
+      <!-- KHỐI 2: APACHE II -->
+      <div style="background:var(--panel-sub);padding:14px;border-radius:var(--radius);border-left:4px solid #f59e0b;">
+        <h3 style="margin:0 0 10px;color:#fde68a;font-size:1.05rem;">2. Thang điểm APACHE II</h3>
+        <p class="small muted" style="margin-top:0;">Tiên lượng tử vong nội viện theo sinh lý cấp & sức khỏe mạn:</p>
+        
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:.88rem;">
+          <div>
+            <label class="lbl" for="apache-age">Nhóm tuổi:</label>
+            <select id="apache-age" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0">0đ: &lt; 44 tuổi</option>
+              <option value="2">2đ: 44–54 tuổi</option>
+              <option value="3" selected>3đ: 55–64 tuổi</option>
+              <option value="5">5đ: 65–74 tuổi</option>
+              <option value="6">6đ: ≥ 75 tuổi</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="apache-chronic">Tiền sử bệnh lý mạn tính nặng:</label>
+            <select id="apache-chronic" style="width:100%;font-size:.88rem;padding:6px;">
+              <option value="0" selected>0đ: Không có suy tạng mạn tính / suy giảm miễn dịch</option>
+              <option value="2">2đ: Có tiền sử, phẫu thuật theo chương trình</option>
+              <option value="5">5đ: Có tiền sử, cấp cứu không phẫu thuật hoặc mổ cấp cứu</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl" for="apache-aps">Điểm sinh lý cấp tính (APS ước tính, 0–60):</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="range" id="apache-aps" min="0" max="45" value="12" style="flex:1;">
+              <span id="apache-aps-val" style="font-weight:700;min-width:30px;">12</span> đ
+            </div>
+            <p class="muted small" style="margin:3px 0 0;">(Tổng hợp từ Thân nhiệt, MAP, Mạch, f, PaO₂/SpO₂, pH, Na, K, Cre, Hct, BC, GCS. Bệnh nhân thở máy cấp cứu thường từ 10–20đ).</p>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;background:var(--panel);padding:10px;border-radius:var(--radius);border:1px solid var(--line);">
+          <div style="font-weight:700;font-size:1.05rem;color:var(--text);">Tổng điểm APACHE II: <span id="apache-total-score" style="color:#fde68a;">15</span> / 71 điểm</div>
+          <div id="apache-mort-rate" style="font-size:.9rem;color:#f87171;margin-top:3px;">Tử vong nội viện ước tính: ~25%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 3: MẪU TƯ VẤN GIẢI THÍCH GIA ĐÌNH BỆNH NHÂN -->
+    <div style="margin-top:14px;background:var(--panel-sub);padding:14px;border-radius:var(--radius);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;color:#93c5fd;font-size:1.05rem;">Mẫu giải thích & tư vấn cho gia đình bệnh nhân (Chuẩn y đức)</h3>
+        <button type="button" id="copy-counsel-btn" class="btn-small">Sao chép nội dung tư vấn</button>
+      </div>
+      <p class="muted small" style="margin:4px 0 8px;">Bác sĩ trực có thể đọc trực tiếp khi giải thích cho thân nhân hoặc sao chép vào biên bản hội chẩn / cam kết:</p>
+      <textarea id="counsel-text" style="width:100%;height:180px;font-family:inherit;font-size:.85rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:10px;box-sizing:border-box;line-height:1.5;" readonly></textarea>
+      <p id="counsel-msg" class="muted small" style="margin-top:4px;" aria-live="polite"></p>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button type="button" id="save-prognosis-btn" class="btn-go" style="flex:1;">Lưu điểm vào phiên & Báo cáo SBAR</button>
+      <button type="button" class="close-btn" style="flex:0 0 auto;" data-close>Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RSI -->
+<div id="m-rsi" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-rsi" hidden>
+  <div class="modal-body" style="max-width:740px;">
+    <div class="modal-head"><h2 id="t-rsi">Đặt nội khí quản cấp cứu — RSI &amp; Cỡ ống</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted small">Công cụ tính liều thuốc tham khảo theo cân nặng thực tế. Cài đặt VT máy thở vẫn tính theo PBW chiều cao.</p>
+
+    <div class="drug-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;">
+      <div>
+        <label class="lbl" for="rsi-weight" style="margin-top:0;">Cân nặng thực tế ước tính (kg)</label>
+        <input type="number" id="rsi-weight" min="30" max="200" step="1" value="60" inputmode="numeric">
+      </div>
+      <div>
+        <label class="check-item" style="border-bottom:none;padding:4px 0;"><input type="checkbox" id="rsi-shock"> <span>Đang tụt HA / sốc (tránh Propofol, ưu tiên Ketamine/Etomidate)</span></label>
+      </div>
+    </div>
+
+    <div id="rsi-ett-box" class="calc-result-box"></div>
+
+    <h3 style="margin-top:14px;">Liều thuốc RSI tham khảo</h3>
+    <div id="rsi-drugs-box"></div>
+
+    <div class="drug-card">
+      <strong>Quy trình 7P của RSI:</strong>
+      <ul class="small">
+        <li><strong>1. Chuẩn bị (Preparation):</strong> Bóng Ambu + O₂, hút đờm, 2 đường truyền TM, monitor SpO₂/HA/ECG, kiểm tra đèn soi và ống dự phòng.</li>
+        <li><strong>2. Tiền oxy hóa (Pre-oxygenation):</strong> Thở O₂ 100% qua mask có túi 3–5 phút (không bóp bóng nếu SpO₂ đạt).</li>
+        <li><strong>3. Tiền xử trí (Pretreatment):</strong> Fentanyl liều thấp nếu tăng áp lực nội sọ/bệnh mạch vành (tránh nếu đang sốc).</li>
+        <li><strong>4. Khởi mê + Giãn cơ (Paralysis with Induction):</strong> Tiêm thuốc khởi mê trước, nối ngay thuốc giãn cơ; chờ 45–60s.</li>
+        <li><strong>5. Tư thế (Positioning):</strong> Tư thế đánh hơi (sniffing), nâng đầu nếu béo phì, giữ thẳng cổ nếu nghi chấn thương cột sống cổ.</li>
+        <li><strong>6. Đặt ống &amp; Kiểm chứng (Placement):</strong> Nghe 5 vị trí (thượng vị, 2 đáy, 2 đỉnh), sương mờ trong ống, SpO₂, X-quang kiểm tra đầu ống cách carina 3–5 cm.</li>
+        <li><strong>7. Sau đặt ống (Post-intubation):</strong> Cố định vạch sâu, bơm cuff 20–30 cmH₂O, nối máy thở và bắt đầu an thần/giảm đau liên tục.</li>
+      </ul>
+    </div>
+    <button type="button" class="close-btn btn-full" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL DRUGS (VASOPRESSORS & SEDATION) -->
+<div id="m-drugs" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-drugs" hidden>
+  <div class="modal-body" style="max-width:780px;">
+    <div class="modal-head"><h2 id="t-drugs">Bơm tiêm điện Vận mạch &amp; An thần</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <div class="alert alert-amber" style="font-size:.9rem;">Bảng tính đối chiếu công thức pha. Bắt buộc 2 nhân viên y tế kiểm tra độc lập (double-check) theo phác đồ khoa trước khi truyền.</div>
+
+    <h3 style="margin-top:10px;color:var(--blue-light);">1. Tính tốc độ Bơm tiêm điện (Vận mạch)</h3>
+    <div class="measurement-grid">
+      <div class="field">
+        <label class="lbl" for="vp-drug">Thuốc vận mạch</label>
+        <select id="vp-drug">
+          <option value="noradrenaline">Noradrenaline (Ống 4 mg / 4 mL)</option>
+          <option value="adrenaline">Adrenaline (Ống 1 mg / 1 mL)</option>
+          <option value="dobutamine">Dobutamine (Lọ 250 mg / 20 mL)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="vp-weight">Cân nặng thực tế (kg)</label>
+        <input type="number" id="vp-weight" min="30" max="200" step="1" value="60" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label class="lbl" for="vp-mg">Tổng lượng thuốc pha (mg)</label>
+        <input type="number" id="vp-mg" min="0.5" max="1000" step="0.5" value="4" inputmode="decimal">
+        <div id="vp-mg-presets" class="quick-dose-grid"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="vp-vol">Tổng thể tích xi-lanh (mL)</label>
+        <input type="number" id="vp-vol" min="10" max="500" step="1" value="50" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:4px;">
+      <label class="lbl" for="vp-dose">Liều đích cần truyền (mcg/kg/phút)</label>
+      <input type="number" id="vp-dose" min="0.01" max="30" step="0.01" value="0.1" inputmode="decimal">
+      <div id="vp-dose-presets" class="quick-dose-grid"></div>
+    </div>
+
+    <div id="vp-result" class="calc-result-box" aria-live="polite"></div>
+    <div id="vp-quick-table" style="margin-top:10px;overflow-x:auto;"></div>
+
+    <h3 style="margin-top:18px;color:var(--blue-light);">2. An thần &amp; Giảm đau chống máy (PADIS — Giảm đau trước)</h3>
+    <p class="muted small">Mục tiêu thang điểm <strong>RASS -2 đến 0</strong> khi ổn định; <strong>RASS -3 đến -4</strong> nếu chống máy nặng / ARDS.</p>
+    <div id="sed-guide-box"></div>
+
+    <button type="button" class="close-btn btn-full" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL TROUBLESHOOT -->
+<div id="m-troubleshoot" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-troubleshoot" hidden>
+  <div class="modal-body" style="max-width:740px;">
+    <div class="modal-head"><h2 id="t-troubleshoot">Xử trí nhanh Báo động máy thở &amp; Chống máy</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <div id="fig-alarm-flow" class="diagram-box"></div>
+
+    <div class="drug-card drug-avoid">
+      <strong>1. Tụt SpO₂ đột ngột hoặc Báo động nghiêm trọng:</strong>
+      <ul class="small">
+        <li>Đẩy <strong>FiO₂ lên 100%</strong> ngay và nhìn lồng ngực bệnh nhân.</li>
+        <li>Nếu SpO₂ không lên nhanh hoặc nghi tắc/hỏng máy: <strong>ngắt khỏi máy thở, bóp bóng Ambu có túi dự trữ với O₂ 15 L/phút</strong>.</li>
+        <li>Kiểm tra ngay theo thứ tự <strong>DOPE</strong> (Tuột ống – Tắc đờm/gập ống – Tràn khí màng phổi – Thiết bị).</li>
+      </ul>
+    </div>
+
+    <div class="drug-card drug-caution">
+      <strong>2. Báo động Áp lực đường thở cao (High Ppeak ≥ 40 cmH₂O):</strong>
+      <ul class="small">
+        <li>Đo giữ hít vào (Insp Pause) để lấy <strong>Pplat</strong> và tính hiệu <strong>Ppeak − Pplat</strong>:</li>
+        <li>• Nếu <strong>Ppeak − Pplat ≥ 8 cmH₂O</strong> (Pplat ≤ 30): tăng sức cản đường thở → kiểm tra gập ống, cắn ống (đặt canul chống cắn), hút đờm, co thắt phế quản.</li>
+        <li>• Nếu <strong>cả Ppeak và Pplat cùng tăng</strong> (&gt; 30 cmH₂O): giảm độ giãn nở phổi → kiểm tra tràn khí màng phổi, phù phổi, tụt ống vào phế quản gốc phải, hoặc Auto-PEEP.</li>
+        <li><strong>Tuyệt đối không nâng Pmax</strong> để cố đạt VT.</li>
+      </ul>
+    </div>
+
+    <div class="drug-card">
+      <strong>3. Bệnh nhân Chống máy / Kích thích (Asynchrony):</strong>
+      <ul class="small">
+        <li>Bước 1: Loại trừ nguyên nhân đe dọa tính mạng trước (thiếu oxy, DOPE, tràn khí màng phổi).</li>
+        <li>Bước 2: Kiểm tra đau, cầu bàng quang căng, kích thích do ống NKQ hoặc ứ đọng đờm.</li>
+        <li>Bước 3: Đối chiếu bẫy khí (Auto-PEEP) hoặc thiếu dòng hít vào (Peak flow thấp) — báo Hồi sức chỉnh thông số.</li>
+        <li>Bước 4: Đánh giá thang điểm RASS; ưu tiên giảm đau (Fentanyl) trước khi tăng an thần.</li>
+      </ul>
+    </div>
+
+    <div class="drug-card">
+      <strong>4. Báo động Thể tích thấp / Rò khí (Low VT / Low VE):</strong>
+      <ul class="small">
+        <li>Kiểm tra áp lực bóng chèn <strong>Cuff (20–30 cmH₂O)</strong> hoặc hở/rách bóng chèn.</li>
+        <li>Kiểm tra toàn bộ khớp nối dây thở, cốc bẫy nước, lỗ cảm biến nhiệt/dòng xem có hở hoặc nứt vỡ.</li>
+        <li>Kiểm tra dẫn lưu màng phổi (nếu có) xem có rò khí lượng lớn.</li>
+      </ul>
+    </div>
+
+    <button type="button" class="close-btn btn-full" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL PEEP / FIO2 TABLE -->
+<div id="m-peep-table" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-peep-table" hidden>
+  <div class="modal-body" style="max-width:720px;">
+    <div class="modal-head"><h2 id="t-peep-table">Bảng tham khảo PEEP / FiO₂ (ARDSNet Lower PEEP)</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <div class="alert alert-amber" style="font-size:.9rem;">Bảng tham khảo chuẩn ARDSNet (Lower PEEP) để đối chiếu với bác sĩ Hồi sức. Không tự ý tăng PEEP cao trên bệnh nhân tụt huyết áp, COPD/hen có bẫy khí hoặc tràn khí màng phổi chưa dẫn lưu.</div>
+    <div id="peep-current-context" class="calc-result-box" aria-live="polite"></div>
+    <div style="overflow-x:auto;margin-top:10px;">
+      <table class="stats-table">
+        <thead>
+          <tr><th>FiO₂ (%)</th><th style="text-align:right">PEEP gợi ý (cmH₂O)</th></tr>
+        </thead>
+        <tbody id="peep-table-body"></tbody>
+      </table>
+    </div>
+    <p class="stats-note">Nguồn: NHLBI ARDS Clinical Network (ARDSNet) Lower PEEP / Higher FiO₂ Table. Mục tiêu Pplat ≤ 30 cmH₂O và ΔP ≤ 15 cmH₂O.</p>
+    <button type="button" class="close-btn btn-full" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL WAVEFORMS & AUTO-PEEP -->
+<div id="m-waveforms" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-waveforms" hidden>
+  <div class="modal-body" style="max-width:760px;">
+    <div class="modal-head"><h2 id="t-waveforms">Đọc nhanh Sóng máy thở &amp; Nhận diện Bẫy khí</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted small">Quan sát trực tiếp 2 dạng sóng cơ bản trên màn hình máy thở (Áp lực theo thời gian &amp; Dòng theo thời gian).</p>
+
+    <div class="wave-card">
+      <strong>1. Đo Pplat chuẩn trên sóng Áp lực (Insp Pause / Giữ hít vào)</strong>
+      <svg class="wave-svg" viewBox="0 0 320 110" role="img" aria-label="Sóng áp lực minh họa đo Ppeak và Pplat khi giữ hít vào">
+        <line x1="28" y1="88" x2="305" y2="88" stroke="#475569" stroke-width="1"/>
+        <line x1="28" y1="12" x2="28" y2="92" stroke="#475569" stroke-width="1"/>
+        <text x="4" y="80" fill="#94a3b8" font-size="9">PEEP</text>
+        <text x="4" y="24" fill="#fbbf24" font-size="9">Ppeak</text>
+        <text x="4" y="44" fill="#67e8f9" font-size="9">Pplat</text>
+        <path d="M 28 76 L 55 76 L 125 20 L 125 40 L 185 40 L 200 76 L 300 76" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="125" y1="20" x2="185" y2="20" stroke="#fbbf24" stroke-dasharray="3 3" stroke-width="1"/>
+        <line x1="125" y1="40" x2="185" y2="40" stroke="#67e8f9" stroke-dasharray="3 3" stroke-width="1"/>
+        <text x="130" y="16" fill="#fbbf24" font-size="9">Ppeak − Pplat = Sức cản</text>
+        <text x="128" y="54" fill="#bbf7d0" font-size="9">Giữ hít vào (Dòng = 0) → Pplat</text>
+      </svg>
+      <p class="small">Khi bấm <strong>Insp Pause</strong> (dòng khí về 0), áp lực sụt từ <strong>Ppeak</strong> xuống mặt phẳng <strong>Pplat</strong>. Phế nang chỉ chịu <strong>Pplat</strong> (cần ≤ 30 cmH₂O).</p>
+    </div>
+
+    <div class="wave-card">
+      <strong>2. Phân biệt Tăng sức cản đường thở vs Giảm độ giãn nở phổi</strong>
+      <svg class="wave-svg" viewBox="0 0 320 110" role="img" aria-label="So sánh sóng áp lực tăng sức cản đường thở và giảm độ giãn nở">
+        <line x1="25" y1="88" x2="305" y2="88" stroke="#475569" stroke-width="1"/>
+        <line x1="25" y1="36" x2="305" y2="36" stroke="#ef4444" stroke-dasharray="4 3" stroke-width="1"/>
+        <rect x="115" y="21" width="94" height="12" rx="2" fill="#06101a"/>
+        <text x="162" y="30" text-anchor="middle" fill="#fca5a5" font-size="8">Ngưỡng Pplat 30 cmH₂O</text>
+        <path d="M 30 76 L 45 76 L 95 16 L 95 54 L 135 54 L 148 76 L 165 76" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <text x="28" y="102" fill="#fbbf24" font-size="8.5">Tăng sức cản (đờm/gập)</text>
+        <path d="M 175 76 L 190 76 L 240 16 L 240 24 L 280 24 L 295 76" fill="none" stroke="#f87171" stroke-width="2.5"/>
+        <text x="178" y="102" fill="#f87171" font-size="8.5">Giảm giãn nở (cả hai &gt;30)</text>
+      </svg>
+      <p class="small">Nếu <strong>Ppeak − Pplat ≥ 8 cmH₂O</strong> (mà Pplat ≤ 30): xử trí tắc đờm, gập/cắn ống, co thắt phế quản. Nếu cả hai cùng tăng: tìm tràn khí màng phổi, phù phổi, tụt ống sâu hoặc Auto-PEEP.</p>
+    </div>
+
+    <div class="wave-card">
+      <strong>3. Nhận diện Bẫy khí / Auto-PEEP trên sóng Dòng (Flow-Time)</strong>
+      <svg class="wave-svg" viewBox="0 0 320 110" role="img" aria-label="Sóng dòng thở ra không về 0 báo hiệu Auto-PEEP">
+        <line x1="20" y1="54" x2="305" y2="54" stroke="#64748b" stroke-width="1.2"/>
+        <text x="4" y="57" fill="#94a3b8" font-size="9">0</text>
+        <path d="M 28 54 L 40 20 L 95 20 L 95 86 C 115 80, 145 70, 175 68 L 175 20 L 230 20 L 230 86 C 250 80, 275 70, 300 68" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+        <circle cx="175" cy="68" r="5" fill="#ef4444"/>
+        <line x1="175" y1="54" x2="175" y2="68" stroke="#ef4444" stroke-width="2"/>
+        <text x="20" y="101" fill="#fca5a5" font-size="8.5">Thở ra KHÔNG về 0 trước nhịp mới → Auto-PEEP!</text>
+      </svg>
+      <p class="small">Xử trí: <strong>không tăng tần số thở f</strong>; báo Hồi sức giảm f (10–12), kéo dài thời gian thở ra (I:E 1:3–1:4), hút đờm và thuốc giãn phế quản nếu COPD/hen.</p>
+    </div>
+
+    <div class="wave-card">
+      <strong>4. Kích hoạt kép (Double Triggering / Chồng nhịp)</strong>
+      <svg class="wave-svg" viewBox="0 0 320 110" role="img" aria-label="Sóng áp lực kích hoạt kép chồng hai nhịp hít vào">
+        <line x1="25" y1="88" x2="305" y2="88" stroke="#475569" stroke-width="1"/>
+        <path d="M 30 76 L 55 76 L 95 40 L 105 56 L 145 14 L 160 76 L 295 76" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="28" y="102" fill="#fde68a" font-size="8.5">2 nhịp dính liền → chồng 2×VT, tăng vọt áp lực!</text>
+      </svg>
+      <p class="small">Thường do người bệnh đói khí/đau hoặc thời gian hít vào (Ti) của máy ngắn hơn nhịp tự thở. Kiểm tra đau/tụt oxy, báo Hồi sức chỉnh Ti/Flow hoặc an thần giảm đau.</p>
+    </div>
+
+    <div class="wave-card">
+      <strong>5. Đo Auto-PEEP bằng giữ thở ra (Exp Pause)</strong>
+      <div id="fig-exp-pause" class="diagram-box"></div>
+      <p class="small">Khi bấm giữ <strong>Exp Pause</strong> cuối thì thở ra, áp lực dâng từ PEEP cài lên <strong>Total PEEP</strong>. Hiệu số chính là <strong>Auto-PEEP</strong>.</p>
+    </div>
+
+    <button type="button" class="close-btn btn-full" data-close>Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL TRANSPORT & OXYGEN CYLINDER -->
+<div id="m-transport" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-transport" hidden>
+  <div class="modal-body" style="max-width:740px;">
+    <div class="modal-head"><h2 id="t-transport">Tính bình Oxy di động &amp; An toàn vận chuyển</h2><button type="button" class="close-btn" data-close>Đóng</button></div>
+    <p class="muted small">Tính nhanh thời gian sử dụng bình Oxy theo áp suất đồng hồ (bar / kg/cm²) trước khi đưa bệnh nhân đi chụp CT, chuyển ICU hoặc chuyển tuyến.</p>
+
+    <div class="measurement-grid">
+      <div class="field">
+        <label class="lbl" for="o2-size">Dung tích vỏ bình Oxy (Lít)</label>
+        <select id="o2-size">
+          <option value="5">Bình nhỏ 5 Lít (xe đẩy cáng)</option>
+          <option value="8" selected>Bình trung 8 Lít (phổ biến khoa CC)</option>
+          <option value="10">Bình 10 Lít</option>
+          <option value="40">Bình lớn 40 Lít (cố định / xe cấp cứu)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="o2-bar">Áp suất đồng hồ hiện tại (bar)</label>
+        <input type="number" id="o2-bar" min="0" max="200" step="5" value="150" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label class="lbl" for="o2-reserve">Áp suất dự trữ an toàn (bar)</label>
+        <input type="number" id="o2-reserve" min="0" max="50" step="5" value="20" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label class="lbl" for="o2-flow">Lưu lượng O₂ tiêu thụ (L/phút)</label>
+        <input type="number" id="o2-flow" min="1" max="30" step="0.5" value="10" inputmode="decimal">
+        <button type="button" id="o2-autofill" class="btn-small" style="min-height:44px;margin-top:6px;width:100%;font-size:.86rem;">Ước tính từ VE &amp; FiO₂ hiện tại</button>
+      </div>
+    </div>
+
+    <div id="o2-result" class="calc-result-box" aria-live="polite"></div>
+
+    <h3 style="margin-top:16px;color:var(--blue-light);">Checklist 6 bước trước khi lăn bánh vận chuyển</h3>
+    <div class="drug-card">
+      <label class="check-item"><input type="checkbox" id="tr1"> <span>Ống NKQ cố định chắc chắn, ghi nhớ vạch sâu ngang răng &amp; đã kiểm tra áp lực cuff (20–30 cmH₂O)</span></label>
+      <label class="check-item"><input type="checkbox" id="tr2"> <span>Hút sạch đờm dãi trước khi đi; đặt canul chống cắn nếu bệnh nhân còn phản xạ</span></label>
+      <label class="check-item"><input type="checkbox" id="tr3"> <span>Pin máy thở di động đầy (≥ 2× thời gian dự kiến) + mang theo dây nguồn dự phòng</span></label>
+      <label class="check-item"><input type="checkbox" id="tr4"> <span>Bình Oxy đạt thời lượng an toàn ≥ 2× thời gian đi + Bóng Ambu có túi dự trữ sẵn cạnh giường</span></label>
+      <label class="check-item"><input type="checkbox" id="tr5"> <span>Monitor SpO₂ / ECG / HA cầm tay hoạt động tốt; báo động đặt mức nghe rõ</span></label>
+      <label class="check-item" style="border-bottom:none;"><input type="checkbox" id="tr6"> <span>Mang theo túi cấp cứu (Adrenaline, thuốc an thần, dịch truyền) &amp; xác nhận nơi nhận đã sẵn sàng</span></label>
+    </div>
+
+    <button type="button" class="close-btn btn-full" data-close>Đóng</button>
+  </div>
+</div>
+
+<script src="./diagrams.js"></script>
+<script src="./vent-tools.js"></script>
+<script src="./emergency.js"></script>
+<script src="./prognosis.js"></script>
+<script src="./devices.js"></script>
 <script src="./profiles.js"></script>
 <script>
 (function () {
@@ -492,9 +1241,158 @@
   var LIMIT_MS = 30 * 60 * 1000;
   var SESSION_KEY = 'vent-assist-session-v2';
 
-  var state = { sex: null, height: 165, tab: 0, intubatedAt: null, specAt: null, calledAt: null, events: [], measurementAt: {}, snapshots: [], profile: 'baseline', mode: 'general', expertAck: false, expertReason: '', expertSettings: { vtMlKg: 6, rr: 15, peep: 5, fio2: 100, ie: 2, pmax: 40 } };
+  var state = { sex: null, height: 165, tab: 0, intubatedAt: null, specAt: null, calledAt: null, callOutcome: null, escalatedAt: null, timerExpiredLogged: false, events: [], measurementAt: {}, snapshots: [], profile: 'baseline', mode: 'general', expertAck: false, expertReason: '', expertSettings: { vtMlKg: 6, rr: 15, peep: 5, fio2: 100, ie: 2, pmax: 40 }, isSim: false, device: 'neumovent', prognosis: { sofaScore: null, apacheScore: null, sofaMortality: '', apacheMortality: '', sofaVariant: 'sofa2', evaluatedAt: null } };
   var deadline = null, tickId = null, wakeLock = null;
   var lastRed = 0;
+
+  // ---------- Tiên lượng tử vong (SOFA & APACHE II) ----------
+  function autoSuggestSofaFromMeasurements() {
+    var spo2 = num('in-spo2'), fio2 = num('in-fio2-actual'), pao2 = num('in-pao2');
+    var sbp = num('in-sbp'), dbp = num('in-dbp');
+    var map = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcMap(sbp, dbp) : null;
+    // Hô hấp
+    if ($('sofa-resp')) {
+      if (pao2 !== null && fio2 !== null) {
+        var pf = pao2 / (fio2 / 100);
+        if (pf < 100) $('sofa-resp').value = '4';
+        else if (pf < 200) $('sofa-resp').value = '3';
+        else if (pf < 300) $('sofa-resp').value = '2';
+        else if (pf < 400) $('sofa-resp').value = '1';
+        else $('sofa-resp').value = '0';
+      } else if (spo2 !== null && fio2 !== null) {
+        var sf = spo2 / (fio2 / 100);
+        if (sf < 150) $('sofa-resp').value = '4';
+        else if (sf <= 220) $('sofa-resp').value = '3';
+        else if (sf <= 314) $('sofa-resp').value = '2';
+        else if (sf < 400) $('sofa-resp').value = '1';
+        else $('sofa-resp').value = '0';
+      }
+    }
+    // Tim mạch (MAP < 70 mmHg theo chuẩn SOFA; fallback SBP < 90 nếu chưa nhập DBP)
+    if ($('sofa-cv') && $('sofa-cv').value === '0') {
+      if ((map !== null && map < 70) || (map === null && sbp !== null && sbp < 90)) {
+        $('sofa-cv').value = '1';
+      }
+    }
+  }
+
+  function calculateScores() {
+    if (!window.PROGNOSIS) return { sofa: 0, apache: 0 };
+    var sofa = Number($('sofa-resp').value) +
+               Number($('sofa-coag').value) +
+               Number($('sofa-liver').value) +
+               Number($('sofa-cv').value) +
+               Number($('sofa-cns').value) +
+               Number($('sofa-renal').value);
+
+    var apache = Number($('apache-age').value) +
+                 Number($('apache-chronic').value) +
+                 Number($('apache-aps').value);
+
+    var sofaMort = window.PROGNOSIS.getSofaMortality(sofa);
+    var apacheMort = window.PROGNOSIS.getApacheMortality(apache);
+
+    if ($('sofa-total-score')) $('sofa-total-score').textContent = sofa;
+    if ($('sofa-mort-rate')) $('sofa-mort-rate').textContent = 'Tỷ lệ tử vong: ' + sofaMort.rate;
+    if ($('apache-total-score')) $('apache-total-score').textContent = apache;
+    if ($('apache-mort-rate')) $('apache-mort-rate').textContent = 'Tử vong nội viện ước tính: ' + apacheMort.rate;
+
+    var sofaVariant = $('sofa-variant') ? $('sofa-variant').value : 'sofa2';
+    if ($('sofa-variant-note')) {
+      $('sofa-variant-note').textContent = sofaVariant === 'sofa2'
+        ? 'SOFA-2 (2025): chuẩn hóa S/F thay PaO₂/FiO₂ khi chưa có khí máu và cập nhật phân tầng vận mạch/RRT.'
+        : 'SOFA (1996): thang điểm kinh điển đánh giá suy 6 cơ quan tại ICU.';
+    }
+    var counselText = window.PROGNOSIS.generateCounselingGuide({
+      sofaScore: sofa,
+      apacheScore: apache,
+      sofaVariant: sofaVariant
+    });
+    if ($('counsel-text')) $('counsel-text').value = counselText;
+
+    return {
+      sofa: sofa,
+      apache: apache,
+      sofaMort: sofaMort.rate,
+      apacheMort: apacheMort.rate
+    };
+  }
+
+  function renderPrognosisSummary() {
+    var card = $('prognosis-summary-card');
+    if (!card) return;
+    if (state.prognosis && state.prognosis.sofaScore !== null) {
+      card.innerHTML = '<strong>Đã đánh giá (' + clock(state.prognosis.evaluatedAt) + '):</strong><br>' +
+        '• Điểm SOFA: <strong>' + state.prognosis.sofaScore + '/24đ</strong> (Tử vong: <strong>' + state.prognosis.sofaMortality + '</strong>)<br>' +
+        '• Điểm APACHE II: <strong>' + state.prognosis.apacheScore + '/71đ</strong> (Tử vong: <strong>' + state.prognosis.apacheMortality + '</strong>)<br>' +
+        '<span class="muted">Đã tích hợp vào mẫu SBAR và báo cáo tóm tắt phiên.</span>';
+    } else {
+      card.innerHTML = 'Chưa nhập thang điểm. Bấm nút phía trên để đánh giá mức độ nặng và tỷ lệ tử vong.';
+    }
+  }
+
+  // Hook openModal for prognosis
+
+  // --- Thống kê ẩn danh (localStorage) ---
+  var STATS_KEY = 'vent-assist-stats-v1';
+  var sessionTracked = { session: false, checklist: false, intubation: false, sbar: false, red: false, spec: false };
+
+  function loadStats() {
+    var def = { sessions: 0, checklists: 0, intubations: 0, sbarCopied: 0, redAlertsFired: 0, specArrived: 0, specInTime: 0, simSessions: 0, firstUsed: null, lastUsed: null };
+    try {
+      var raw = localStorage.getItem(STATS_KEY);
+      if (!raw) return def;
+      var obj = JSON.parse(raw);
+      return Object.assign(def, obj);
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function saveStats(data) {
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function incrementStat(key) {
+    if (state.isSim && key !== 'simSessions') return;
+    var stats = loadStats();
+    var nowIso = new Date().toISOString();
+    if (!stats.firstUsed) stats.firstUsed = nowIso;
+    stats.lastUsed = nowIso;
+    if (typeof stats[key] === 'number') {
+      stats[key] += 1;
+    }
+    saveStats(stats);
+    renderStatsView();
+  }
+
+  function renderStatsView() {
+    var st = loadStats();
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      try {
+        var d = new Date(iso);
+        var dd = String(d.getDate()).padStart(2, '0');
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var yy = d.getFullYear();
+        var hh = String(d.getHours()).padStart(2, '0');
+        var mi = String(d.getMinutes()).padStart(2, '0');
+        return dd + '/' + mm + '/' + yy + ' ' + hh + ':' + mi;
+      } catch (e) { return iso; }
+    }
+    if ($('st-first')) $('st-first').textContent = fmtDate(st.firstUsed);
+    if ($('st-last')) $('st-last').textContent = fmtDate(st.lastUsed);
+    if ($('st-sessions')) $('st-sessions').textContent = st.sessions;
+    if ($('st-checklists')) $('st-checklists').textContent = st.checklists;
+    if ($('st-intubations')) $('st-intubations').textContent = st.intubations;
+    if ($('st-sbar')) $('st-sbar').textContent = st.sbarCopied;
+    if ($('st-red')) $('st-red').textContent = st.redAlertsFired;
+    if ($('st-spec')) $('st-spec').textContent = st.specArrived;
+    if ($('st-spec-intime')) $('st-spec-intime').textContent = st.specInTime;
+    if ($('st-sim')) $('st-sim').textContent = st.simSessions;
+  }
 
   function $(id) { return document.getElementById(id); }
   function currentSettings() {
@@ -532,6 +1430,55 @@
       ? '<strong>Đối chiếu</strong><br>Đề xuất: VT ' + (cfg.vtMlKg) + ' mL/kg · f ' + cfg.rr + ' · PEEP ' + cfg.peep + ' · FiO₂ ' + cfg.fio2 + '%<br>Mốc gần nhất: SpO₂ ' + (snap ? (snap['in-spo2'] || '—') + '%' : '—') + ' · Pplat ' + (snap ? (snap['in-pplat'] || '—') : '—') + ' · PEEP ' + (snap ? (snap['in-peep-act'] || '—') : '—') + '.'
       : '';
   }
+  function currentDevice() {
+    var dev = (window.VENT_DEVICES || []).find(function (item) { return item.id === state.device; });
+    return dev || (window.VENT_DEVICES && window.VENT_DEVICES[0]) || {
+      id: 'neumovent', name: 'TECME Neumovent TS', shortName: 'Neumovent TS', modeName: 'VC-A/C (VCV)'
+    };
+  }
+  function initDevices() {
+    var select = $('device-model');
+    if (!select) return;
+    select.innerHTML = '';
+    (window.VENT_DEVICES || []).forEach(function (device) {
+      var option = document.createElement('option');
+      option.value = device.id;
+      option.textContent = device.name;
+      select.appendChild(option);
+    });
+    select.value = state.device || 'neumovent';
+    select.addEventListener('change', function () {
+      state.device = select.value;
+      renderDevice();
+      render();
+    });
+  }
+  function renderDevice() {
+    var dev = currentDevice();
+    if ($('device-model')) $('device-model').value = dev.id;
+    if ($('header-sub')) $('header-sub').textContent = dev.shortName + ' · ' + dev.modeName + ' · Người lớn';
+    if ($('device-summary')) {
+      $('device-summary').innerHTML = '<strong>' + dev.name + '</strong> (' + dev.origin + ')<br>' +
+        'Chế độ cài đặt: <strong>' + dev.modeName + '</strong> — ' + dev.modeDescription + '.<br>' +
+        '<span class="muted">' + dev.airSource + '.</span>';
+    }
+    if ($('h-dev')) $('h-dev').textContent = 'Hướng dẫn máy: ' + dev.shortName;
+    if ($('device-detail-box')) {
+      $('device-detail-box').innerHTML =
+        '<ul class="small">' +
+          '<li><strong>Chế độ màn hình:</strong> ' + dev.modeName + ' (' + dev.modeDescription + ').</li>' +
+          '<li><strong>Nhập thể tích VT:</strong> ' + dev.vtFormat + '.</li>' +
+          '<li><strong>Cài đặt thời gian/dòng:</strong> ' + dev.flowTiming + '.</li>' +
+          '<li><strong>Cài đặt Trigger:</strong> ' + dev.trigger + '.</li>' +
+          '<li><strong>Đo Pplat:</strong> ' + dev.inspHoldKey + '.</li>' +
+          '<li><strong>Đo Auto-PEEP:</strong> ' + dev.expHoldKey + '.</li>' +
+          '<li><strong>Áp lực Pmax:</strong> ' + dev.pmaxNote + '.</li>' +
+          '<li><strong>Nguồn khí:</strong> ' + dev.airSource + '.</li>' +
+          '<li><strong>Tài liệu:</strong> ' + dev.manualRef + '.</li>' +
+        '</ul>';
+    }
+  }
+
   function initProfiles() {
     var select = $('clinical-profile');
     (window.VENT_PROFILES || []).forEach(function (profile) {
@@ -571,7 +1518,7 @@
   function saveSession() {
     try {
       var inputs = {};
-      ['h-src', 'in-vt-act', 'in-vt-set', 'in-peep-act', 'in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-hr', 'in-sbp', 'in-autopeep', 'in-cuff'].forEach(function (id) {
+      ['h-src', 'in-vt-act', 'in-vt-set', 'in-rr-act', 'in-peep-act', 'in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-hr', 'in-sbp', 'in-dbp', 'in-autopeep', 'in-cuff'].forEach(function (id) {
         inputs[id] = $(id).value;
       });
       ['pre1', 'pre2', 'pre3', 'pre4', 'pre5', 'pre7'].forEach(function (id) {
@@ -588,7 +1535,15 @@
     state.height = isFinite(restoredHeight) ? Math.min(210, Math.max(130, Math.round(restoredHeight))) : 165;
     state.mode = ['general', 'coordinator', 'expert'].indexOf(state.mode) >= 0 ? state.mode : 'general';
     state.profile = (window.VENT_PROFILES || []).some(function (profile) { return profile.id === state.profile; }) ? state.profile : 'baseline';
+    state.device = (window.VENT_DEVICES || []).some(function (d) { return d.id === state.device; }) ? state.device : 'neumovent';
     state.expertAck = state.mode === 'expert' && state.expertAck === true;
+    state.isSim = false;
+    state.callOutcome = ['called', 'connected', 'no-answer', 'escalated'].indexOf(state.callOutcome) >= 0 ? state.callOutcome : null;
+    state.escalatedAt = state.escalatedAt && isFinite(Number(state.escalatedAt)) ? Number(state.escalatedAt) : null;
+    state.timerExpiredLogged = !!state.timerExpiredLogged;
+    if (!state.prognosis || typeof state.prognosis !== 'object') {
+      state.prognosis = { sofaScore: null, apacheScore: null, sofaMortality: '', apacheMortality: '', sofaVariant: 'sofa2', evaluatedAt: null };
+    }
     state.events = Array.isArray(state.events) ? state.events.slice(-30) : [];
     state.snapshots = Array.isArray(state.snapshots) ? state.snapshots.slice(-5) : [];
     state.measurementAt = state.measurementAt && typeof state.measurementAt === 'object' ? state.measurementAt : {};
@@ -636,10 +1591,15 @@
   }
   function clearSession() {
     try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
-    state = { sex: null, height: 165, tab: 0, intubatedAt: null, specAt: null, calledAt: null, events: [], measurementAt: {}, snapshots: [], profile: 'baseline', mode: 'general', expertAck: false, expertReason: '', expertSettings: { vtMlKg: 6, rr: 15, peep: 5, fio2: 100, ie: 2, pmax: 40 } };
+    state = { sex: null, height: 165, tab: 0, intubatedAt: null, specAt: null, calledAt: null, callOutcome: null, escalatedAt: null, timerExpiredLogged: false, events: [], measurementAt: {}, snapshots: [], profile: 'baseline', mode: 'general', expertAck: false, expertReason: '', expertSettings: { vtMlKg: 6, rr: 15, peep: 5, fio2: 100, ie: 2, pmax: 40 }, isSim: false, device: 'neumovent', prognosis: { sofaScore: null, apacheScore: null, sofaMortality: '', apacheMortality: '', sofaVariant: 'sofa2', evaluatedAt: null } };
+    sessionTracked.checklist = false;
+    sessionTracked.intubation = false;
+    sessionTracked.sbar = false;
+    sessionTracked.red = false;
+    sessionTracked.spec = false;
     deadline = null;
     stopTicking();
-    ['h-src', 'in-vt-act', 'in-vt-set', 'in-peep-act', 'in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-hr', 'in-sbp', 'in-autopeep', 'in-cuff'].forEach(function (id) { $(id).value = ''; });
+    ['h-src', 'in-vt-act', 'in-vt-set', 'in-rr-act', 'in-peep-act', 'in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-hr', 'in-sbp', 'in-dbp', 'in-autopeep', 'in-cuff'].forEach(function (id) { $(id).value = ''; });
     ['pre1', 'pre2', 'pre3', 'pre4', 'pre5', 'pre7'].forEach(function (id) { $(id).checked = false; });
     $('session-msg').textContent = 'Đã xóa phiên trong tab.';
     $('timer-msg').textContent = '';
@@ -658,9 +1618,9 @@
   }
   function renderFieldErrors() {
     var fields = {
-      'in-vt-act': 'mL', 'in-vt-set': 'mL', 'in-peep-act': 'cmH₂O', 'in-spo2': '%', 'in-pao2': 'mmHg', 'in-fio2-actual': '%',
+      'in-vt-act': 'mL', 'in-vt-set': 'mL', 'in-rr-act': 'lần/phút', 'in-peep-act': 'cmH₂O', 'in-spo2': '%', 'in-pao2': 'mmHg', 'in-fio2-actual': '%',
       'in-ppeak': 'cmH₂O', 'in-pplat': 'cmH₂O', 'in-hr': 'lần/phút',
-      'in-sbp': 'mmHg', 'in-autopeep': 'cmH₂O', 'in-cuff': 'cmH₂O'
+      'in-sbp': 'mmHg', 'in-dbp': 'mmHg', 'in-autopeep': 'cmH₂O', 'in-cuff': 'cmH₂O'
     };
     Object.keys(fields).forEach(function (id) {
       var input = $(id), error = $(id + '-error');
@@ -689,13 +1649,20 @@
     return num(id) !== null && state.measurementAt && state.measurementAt[id] ? ' lúc ' + clock(state.measurementAt[id]) : '';
   }
 
+  function callOutcomeTxt() {
+    if (state.callOutcome === 'connected') return 'đã kết nối Hồi sức';
+    if (state.callOutcome === 'no-answer') return 'chưa liên lạc được — cần gọi lại';
+    if (state.callOutcome === 'escalated') return 'đã báo trưởng trực / lãnh đạo' + (state.escalatedAt ? ' lúc ' + clock(state.escalatedAt) : '');
+    if (state.calledAt !== null) return 'đã ghi giờ gọi lúc ' + clock(state.calledAt);
+    return 'chưa ghi';
+  }
   function modeTxt() {
     return state.mode === 'expert' ? 'Hồi sức · tùy chỉnh'
       : state.mode === 'coordinator' ? 'Theo dõi / điều phối'
       : 'Trực cấp cứu';
   }
   function currentMeasurements() {
-    var ids = ['in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-peep-act', 'in-vt-act', 'in-vt-set', 'in-autopeep', 'in-hr', 'in-sbp', 'in-cuff'];
+    var ids = ['in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-peep-act', 'in-vt-act', 'in-vt-set', 'in-rr-act', 'in-autopeep', 'in-hr', 'in-sbp', 'in-dbp', 'in-cuff'];
     var values = {};
     ids.forEach(function (id) { values[id] = num(id) === null ? '' : $(id).value; });
     return values;
@@ -783,7 +1750,7 @@
         '<div class="result vt"><div class="label">VT</div>' +
           '<div class="big">' + vt + '</div>' +
           '<div class="unit">mL (' + cfg.vtMlKg + ' mL/kg PBW)</div>' +
-          '<div class="sub">Trên TS: ' + (vt / 1000).toFixed(3) + ' L</div></div>' +
+          '<div class="sub">' + (currentDevice().id === 'neumovent' ? 'Trên TS: ' + (vt / 1000).toFixed(3) + ' L' : 'Cài trên ' + currentDevice().shortName + ': ' + vt + ' mL') + '</div></div>' +
         '<div class="result"><div class="label">Tần số f</div>' +
           '<div class="big">' + cfg.rr + '</div><div class="unit">lần/phút</div></div>' +
         '<div class="result peep"><div class="label">PEEP</div>' +
@@ -798,7 +1765,7 @@
           '<div class="big" style="font-size:clamp(1.8rem,8vw,2.6rem)">' + cfg.pmax + '</div>' +
           '<div class="sub">Không nâng để đạt VT.</div></div>' +
         '<div class="result wide">' +
-          '<div class="detail">Mode: <strong>VC-A/C (VCV trên TS)</strong></div>' +
+          '<div class="detail">Mode trên ' + currentDevice().shortName + ': <strong>' + currentDevice().modeName + ' (VCV)</strong></div>' +
           '<div class="detail">SpO₂ mục tiêu: <strong>' + oxygenTarget().min + '–' + oxygenTarget().max + '%</strong></div>' +
           '<div class="detail">Pplat mục tiêu: <strong>≤ 30 cmH₂O</strong></div>' +
         '</div>' +
@@ -850,6 +1817,12 @@
     if (vtAct !== null && vtSet !== null && vtAct < vtSet * 0.9) {
       out.push(['alert-amber', 'VT đo <90% VT cài: kiểm tra rò, tắc, cuff.']);
     }
+    var rrAct = num('in-rr-act');
+    if (rrAct !== null && rrAct < 8) {
+      out.push(['alert-red', 'Tần số thở thực tế < 8 lần/phút: nguy cơ giảm thông khí nặng/ngưng thở; kiểm tra máy và báo động Apnea ngay.']);
+    } else if (rrAct !== null && rrAct > 30) {
+      out.push(['alert-amber', 'Tần số thở thực tế > 30 lần/phút: nguy cơ bẫy khí/Auto-PEEP hoặc chống máy; kiểm tra đồng bộ và báo Hồi sức.']);
+    }
     var fio2Act = num('in-fio2-actual');
     if (spo2 !== null && fio2Act !== null && fio2Act > 60 && spo2 >= oxygen.min) {
       out.push(['alert-amber', 'SpO₂ đạt/vượt đích với FiO₂ ' + fio2Act + '%: cân nhắc giảm dần FiO₂ về ≤60% để tránh ngộ độc oxy.']);
@@ -862,12 +1835,24 @@
         out.push(['alert-amber', 'Áp lực cuff > 30 cmH₂O: nguy cơ tổn thương niêm mạc khí quản (xả bớt về 20–30 cmH₂O).']);
       }
     }
+    var hr = num('in-hr'), sbp = num('in-sbp'), dbp = num('in-dbp');
+    if (sbp !== null && dbp !== null && dbp >= sbp) {
+      out.push(['alert-amber', 'Huyết áp tâm trương ≥ tâm thu: kiểm tra lại số đo.']);
+    }
+    var mapVal = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcMap(sbp, dbp) : null;
+    var siVal = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcShockIndex(hr, sbp) : null;
+    if ((sbp !== null && sbp < 90) || (mapVal !== null && mapVal < 65)) {
+      out.push(['alert-red', 'Hạ huyết áp (SBP < 90 hoặc MAP < 65 mmHg): kiểm tra HOP/Auto-PEEP, chuẩn bị dịch/vận mạch, gọi Hồi sức ngay.']);
+    } else if (siVal !== null && siVal >= 1.0) {
+      out.push(['alert-amber', 'Chỉ số sốc (Shock Index = HR/SBP) = ' + siVal.toFixed(2) + ' (≥ 1.0): nguy cơ trụy mạch sớm, theo dõi sát huyết động.']);
+    }
     return out;
   }
 
   // ---------- Tóm tắt SBAR ----------
   function buildSbar(w, list) {
     var cfg = currentSettings();
+    var simPrefix = state.isSim ? '[*** DỮ LIỆU MÔ PHỎNG / HUẤN LUYỆN — KHÔNG PHẢI BỆNH NHÂN THẬT ***]\n\n' : '';
     var profile = (window.VENT_PROFILES || []).find(function (item) { return item.id === state.profile; });
     var vt = Math.round(cfg.vtMlKg * w);
     var done = 0;
@@ -881,10 +1866,10 @@
       ? 'đã đến lúc ' + clock(state.specAt)
       : 'chưa đến';
 
-    return [
+    return simPrefix + [
       'SBAR THỞ MÁY',
       '',
-      'S: Người lớn · Neumovent TS · VC-A/C · ' + modeTxt() + '. Nối máy ' +
+      'S: Người lớn · ' + currentDevice().name + ' · ' + currentDevice().modeName + ' · ' + modeTxt() + '. Nối máy ' +
         (state.intubatedAt !== null ? clock(state.intubatedAt) : '(chưa ghi giờ)') + '.',
       '',
       'B: ' + sexTxt() + ' · ' + state.height + ' cm (' + srcTxt() + ') · PBW ' + w.toFixed(1) + ' kg.',
@@ -900,13 +1885,18 @@
         '; Ppeak ' + val('in-ppeak', ' cmH₂O') + measuredAt('in-ppeak') +
         '; Pplat ' + val('in-pplat', ' cmH₂O') + measuredAt('in-pplat') +
         '; VT đo ' + val('in-vt-act', ' mL') + measuredAt('in-vt-act') +
+        (num('in-rr-act') !== null ? '; f đo ' + val('in-rr-act', ' l/p') + measuredAt('in-rr-act') : '') +
+        (num('in-ppeak') !== null && num('in-pplat') !== null && num('in-ppeak') >= num('in-pplat') ? '; Ppeak−Pplat ' + (num('in-ppeak') - num('in-pplat')) + ' cmH₂O' : '') +
         '; auto-PEEP ' + val('in-autopeep', ' cmH₂O') + measuredAt('in-autopeep') +
         '; nhịp tim ' + val('in-hr', '/phút') + measuredAt('in-hr') +
-        '; HA tâm thu ' + val('in-sbp', ' mmHg') + measuredAt('in-sbp') +
+        '; HA ' + val('in-sbp', '') + (num('in-dbp') !== null ? '/' + num('in-dbp') : '') + (num('in-sbp') !== null ? ' mmHg' : '') + measuredAt('in-sbp') +
+        (window.EMERGENCY_CALC && window.EMERGENCY_CALC.calcMap(num('in-sbp'), num('in-dbp')) !== null ? ' (MAP ' + window.EMERGENCY_CALC.calcMap(num('in-sbp'), num('in-dbp')) + ' mmHg)' : '') +
+        (window.EMERGENCY_CALC && window.EMERGENCY_CALC.calcShockIndex(num('in-hr'), num('in-sbp')) !== null ? '; SI ' + window.EMERGENCY_CALC.calcShockIndex(num('in-hr'), num('in-sbp')).toFixed(2) : '') +
         (num('in-cuff') !== null ? '; Cuff ' + val('in-cuff', ' cmH₂O') + measuredAt('in-cuff') : '') + '.',
       alertsTxt,
       '',
-      'R: Hồi sức ' + specTxt + '; gọi ' + (state.calledAt !== null ? clock(state.calledAt) : 'chưa ghi') + '.',
+      'R: Hồi sức ' + specTxt + '; liên lạc: ' + callOutcomeTxt() + '.',
+      '   Tiên lượng mức độ nặng: ' + ((state.prognosis && state.prognosis.sofaScore !== null) ? 'SOFA ' + state.prognosis.sofaScore + '/24đ (' + state.prognosis.sofaMortality + '), APACHE II ' + state.prognosis.apacheScore + '/71đ (' + state.prognosis.apacheMortality + ')' : 'Chưa đánh giá thang điểm') + '.',
       '   Câu hỏi/lý do điều chỉnh: ' + (state.expertReason || 'chưa ghi') + '.',
       '   Mốc đo gần nhất: ' + ((state.snapshots && state.snapshots.length) ? clock(state.snapshots[state.snapshots.length - 1].at) : 'chưa lưu') + '.'
     ].join('\n');
@@ -925,6 +1915,10 @@
     });
     box.hidden = list.length === 0;
     lastRed = list.filter(function (c) { return c[0] === 'alert-red'; }).length;
+    if (lastRed > 0 && !sessionTracked.red) {
+      incrementStat('redAlertsFired');
+      sessionTracked.red = true;
+    }
     var urgent = $('urgent-summary');
     var redMessages = list.filter(function (c) { return c[0] === 'alert-red'; }).map(function (c) { return c[1]; });
     urgent.textContent = redMessages.length
@@ -939,31 +1933,58 @@
       $('pf-value').textContent = 'P/F ' + Math.round(pao2 / (fio2 / 100)) + ' mmHg (từ PaO₂/FiO₂)' + (spo2 !== null ? ' · S/F ' + Math.round(spo2 / (fio2 / 100)) : '') + '.';
     } else if (spo2 !== null && fio2 !== null) {
       var sf = Math.round(spo2 / (fio2 / 100));
-      var sfNote = spo2 > 97 ? ' (SpO₂ >97%: S/F kém nhạy)' : (sf <= 150 ? ' (gợi ý ARDS nặng)' : (sf <= 235 ? ' (gợi ý ARDS vừa)' : (sf <= 315 ? ' (gợi ý ARDS nhẹ)' : ' (oxy hóa đạt)')));
-      $('pf-value').textContent = 'S/F ' + sf + sfNote + ' · Thay thế P/F khi chưa có khí máu.';
+      var sfNote = spo2 > 97 ? ' (SpO₂ >97%: S/F kém nhạy)' : '';
+      $('pf-value').textContent = 'S/F ' + sf + sfNote + ' · Tỷ lệ SpO₂/FiO₂ (thay thế P/F khi chưa có khí máu).';
     } else {
       $('pf-value').textContent = 'S/F: cần SpO₂ và FiO₂ trên máy để tính.';
+    }
+    if ($('vent-pressure-bar') && window.VENT_DIAGRAMS) {
+      $('vent-pressure-bar').innerHTML = window.VENT_DIAGRAMS.renderPressureBarSvg({
+        totalPeep: totalPeep,
+        pplat: pplat,
+        ppeak: num('in-ppeak')
+      });
     }
     $('driving-value').textContent = pplat !== null && totalPeep !== null && pplat >= totalPeep
       ? 'ΔP ' + (pplat - totalPeep) + ' cmH₂O (Pplat − total PEEP).'
       : 'ΔP: cần Pplat ≥ total PEEP.';
-    var vtAct = num('in-vt-act'), vtSet = num('in-vt-set');
+    var cfg = currentSettings();
+    var vtAct = num('in-vt-act'), vtSet = num('in-vt-set'), rrActM = num('in-rr-act');
     var vtVal = vtAct !== null ? vtAct : vtSet;
+    var tiM = cfg ? (60 / cfg.rr) / (1 + cfg.ie) : null;
+    var flowMinM = (vtVal !== null && tiM) ? Math.ceil((vtVal / 1000) / (tiM / 60)) : null;
+    var resInfo = window.VENT_TOOLS ? window.VENT_TOOLS.calcAirwayResistance(num('in-ppeak'), pplat, flowMinM) : null;
+    if ($('resist-value')) {
+      $('resist-value').textContent = resInfo
+        ? 'Ppeak − Pplat = ' + resInfo.diff + ' cmH₂O' + (resInfo.raw !== null ? ' (Raw ước tính ' + resInfo.raw + ' cmH₂O/L/s)' : '') + (resInfo.elevated ? ' · ≥ 8: tăng sức cản đường thở.' : ' · bình thường (< 8).')
+        : 'Ppeak − Pplat: cần Ppeak ≥ Pplat để đánh giá sức cản đường thở.';
+    }
     if (pplat !== null && totalPeep !== null && pplat > totalPeep && vtVal !== null) {
       var dp = pplat - totalPeep;
       var cstat = Math.round(vtVal / dp);
-      var cstatNote = cstat < 30 ? ' (phổi cứng, gợi ý giảm độ giãn nở nặng/ARDS)' : (cstat < 50 ? ' (độ giãn nở giảm nhẹ–vừa)' : ' (độ giãn nở bình thường)');
-      $('cstat-value').textContent = 'Cstat ' + cstat + ' mL/cmH₂O' + cstatNote + '.';
+      $('cstat-value').textContent = 'Cstat ' + cstat + ' mL/cmH₂O (VT / ΔP).';
     } else {
       $('cstat-value').textContent = 'Cstat: cần Pplat > total PEEP và thể tích VT.';
     }
-    var cfg = currentSettings();
-    if (cfg && cfg.rr && vtVal !== null) {
-      var ve = ((vtVal * cfg.rr) / 1000).toFixed(1);
-      var veNote = Number(ve) < 5 ? ' (nguy cơ giảm thông khí/ứ CO₂)' : (Number(ve) > 12 ? ' (tăng thông khí)' : ' (thông khí cơ bản ổn định)');
-      $('ve-value').textContent = 'VE ' + ve + ' L/phút (' + cfg.rr + ' lần × ' + vtVal + ' mL)' + veNote + '.';
+    var rrUsed = rrActM !== null ? rrActM : (cfg ? cfg.rr : null);
+    if (rrUsed && vtVal !== null) {
+      var ve = ((vtVal * rrUsed) / 1000).toFixed(1);
+      $('ve-value').textContent = 'VE ' + ve + ' L/phút (' + rrUsed + ' lần' + (rrActM !== null ? ' đo' : ' cài') + ' × ' + vtVal + ' mL).';
     } else {
       $('ve-value').textContent = 'VE: cần VT và tần số thở để tính.';
+    }
+    var hrM = num('in-hr'), sbpM = num('in-sbp'), dbpM = num('in-dbp');
+    var mapM = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcMap(sbpM, dbpM) : null;
+    var siM = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcShockIndex(hrM, sbpM) : null;
+    if ($('map-value')) {
+      $('map-value').textContent = mapM !== null
+        ? 'MAP ' + mapM + ' mmHg (mục tiêu ≥ 65 mmHg).'
+        : 'MAP: cần SBP và DBP (DBP < SBP) để tính.';
+    }
+    if ($('si-value')) {
+      $('si-value').textContent = siM !== null
+        ? 'Shock Index ' + siM.toFixed(2) + ' (HR/SBP · ngưỡng cảnh báo ≥ 1.0).'
+        : 'Shock Index (HR/SBP): cần nhịp tim và SBP để tính.';
     }
     updateStatus();
   }
@@ -1002,7 +2023,13 @@
     var left = deadline - Date.now();
     if (left <= 0) {
       $('timer').textContent = '00:00';
-      $('timer-msg').textContent = 'Quá 30 phút: báo lãnh đạo bệnh viện.';
+      $('timer-msg').textContent = 'Quá 30 phút: báo trưởng trực / lãnh đạo bệnh viện.';
+      if (!state.timerExpiredLogged && state.specAt === null) {
+        state.timerExpiredLogged = true;
+        recordEvent('Quá 30 phút: chưa có Hồi sức tiếp nhận — báo trưởng trực/lãnh đạo');
+        renderTimeline();
+        saveSession();
+      }
       stopTicking();
     } else {
       $('timer').textContent = fmtDur(left);
@@ -1039,6 +2066,10 @@
     $('pre-status').textContent = n === ids.length
       ? 'Checklist hoàn tất.'
       : 'Còn ' + (ids.length - n) + ' mục.';
+    if (n === ids.length && !sessionTracked.checklist) {
+      incrementStat('checklists');
+      sessionTracked.checklist = true;
+    }
   }
 
   // ---------- Render tổng ----------
@@ -1074,14 +2105,16 @@
     $('spec-time').textContent = state.specAt !== null
       ? 'Hồi sức đến ' + clock(state.specAt) + '.'
       : '';
-    $('call-status').textContent = state.calledAt !== null
-      ? 'Đã gọi ' + clock(state.calledAt) + '.'
+    $('call-status').textContent = state.calledAt !== null || state.callOutcome
+      ? 'Trạng thái: ' + callOutcomeTxt() + (state.calledAt !== null && state.callOutcome && state.callOutcome !== 'called' ? ' (gọi lúc ' + clock(state.calledAt) + ')' : '') + '.'
       : 'Chưa ghi giờ gọi.';
     $('call-specialist').textContent = state.calledAt !== null ? 'Ghi giờ gọi lại' : 'Ghi giờ gọi Hồi sức';
     $('call-spo2-rule').textContent = 'SpO₂ < ' + oxygenTarget().min + '% sau xử trí ban đầu.';
 
     renderSettings(w);
     renderProfile();
+    renderDevice();
+    renderPrognosisSummary();
     renderMode();
     renderPre();
     renderAfter(w);
@@ -1138,7 +2171,7 @@
     });
   });
 
-  ['in-vt-act', 'in-vt-set', 'in-peep-act', 'in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-hr', 'in-sbp', 'in-autopeep', 'in-cuff'].forEach(function (id) {
+  ['in-vt-act', 'in-vt-set', 'in-rr-act', 'in-peep-act', 'in-spo2', 'in-pao2', 'in-fio2-actual', 'in-ppeak', 'in-pplat', 'in-hr', 'in-sbp', 'in-dbp', 'in-autopeep', 'in-cuff'].forEach(function (id) {
     $(id).addEventListener('input', function () {
       if (!state.measurementAt) state.measurementAt = {};
       if (num(id) === null) delete state.measurementAt[id];
@@ -1183,7 +2216,13 @@
       recordEvent('Hiệu chỉnh giờ nối máy: ' + reason.trim().slice(0, 160));
     }
     state.intubatedAt = Date.now();
-    if (!correcting) recordEvent('Đã ghi giờ nối máy');
+    if (!correcting) {
+      recordEvent('Đã ghi giờ nối máy');
+      if (!sessionTracked.intubation) {
+        incrementStat('intubations');
+        sessionTracked.intubation = true;
+      }
+    }
     if (state.specAt === null) startTimer();
     render();
   });
@@ -1195,6 +2234,13 @@
       deadline = null;
       stopTicking();
       $('timer-msg').textContent = 'Hồi sức đã đến; dừng đồng hồ.';
+      if (!sessionTracked.spec) {
+        incrementStat('specArrived');
+        if (state.intubatedAt !== null && (state.specAt - state.intubatedAt) <= LIMIT_MS) {
+          incrementStat('specInTime');
+        }
+        sessionTracked.spec = true;
+      }
     } else {
       state.specAt = null;
       recordEvent('Hiệu chỉnh: Hồi sức chưa đến');
@@ -1205,7 +2251,26 @@
   });
   $('call-specialist').addEventListener('click', function () {
     state.calledAt = Date.now();
+    if (!state.callOutcome) state.callOutcome = 'called';
     recordEvent('Đã gọi Hồi sức');
+    render();
+  });
+  $('call-connected').addEventListener('click', function () {
+    if (!state.calledAt) state.calledAt = Date.now();
+    state.callOutcome = 'connected';
+    recordEvent('Đã kết nối được với bác sĩ Hồi sức');
+    render();
+  });
+  $('call-no-answer').addEventListener('click', function () {
+    if (!state.calledAt) state.calledAt = Date.now();
+    state.callOutcome = 'no-answer';
+    recordEvent('Gọi Hồi sức chưa liên lạc được (cần gọi lại)');
+    render();
+  });
+  $('call-escalate').addEventListener('click', function () {
+    state.escalatedAt = Date.now();
+    state.callOutcome = 'escalated';
+    recordEvent('Leo thang: đã báo trưởng trực / lãnh đạo bệnh viện');
     render();
   });
 
@@ -1221,12 +2286,100 @@
     }
   });
 
+  // ---------- Xuất tóm tắt phiên ----------
+  function buildFullSummary() {
+    var w = pbw();
+    var cfg = currentSettings();
+    var profile = (window.VENT_PROFILES || []).find(function (item) { return item.id === state.profile; });
+    var alerts = evaluate(w);
+    var done = 0;
+    ['pre1', 'pre2', 'pre3', 'pre4', 'pre5', 'pre6', 'pre7'].forEach(function (id) {
+      if ($(id).checked) done++;
+    });
+
+    var lines = [
+      '================================================================',
+      '        BÁO CÁO TÓM TẮT PHIÊN HỖ TRỢ THỞ MÁY CẤP CỨU',
+      '           Emergency Vent Assist · ' + currentDevice().shortName,
+      '================================================================',
+      (state.isSim ? '*** LƯU Ý: ĐÂY LÀ DỮ LIỆU MÔ PHỎNG / HUẤN LUYỆN LÂM SÀNG ***\n' : ''),
+      '1. THỜI GIAN & MỐC CA TRỰC:',
+      '   - Giờ nối máy thở: ' + (state.intubatedAt ? clock(state.intubatedAt) : 'Chưa ghi nhận'),
+      '   - Giờ gọi Hồi sức: ' + (state.calledAt ? clock(state.calledAt) : 'Chưa ghi nhận'),
+      '   - Bác sĩ Hồi sức đến: ' + (state.specAt ? clock(state.specAt) : 'Chưa đến'),
+      '   - Thời gian chờ Hồi sức: ' + (state.intubatedAt && state.specAt ? fmtDur(state.specAt - state.intubatedAt) : (state.intubatedAt ? fmtDur(Date.now() - state.intubatedAt) + ' (đang tiếp diễn)' : '—')),
+      '',
+      '2. ĐẶC ĐIỂM BỆNH NHÂN & THIẾT LẬP BAN ĐẦU:',
+      '   - Giới tính: ' + sexTxt() + ' | Chiều cao: ' + state.height + ' cm (' + srcTxt() + ')',
+      '   - Cân nặng lý tưởng (PBW - Devine): ' + (w ? w.toFixed(1) + ' kg' : 'Chưa tính'),
+      '   - Phân nhóm lâm sàng: ' + (profile ? profile.name : 'Mặc định') + ' (Mục tiêu SpO₂: ' + oxygenTarget().min + '–' + oxygenTarget().max + '%)',
+      '   - Dòng máy thở: ' + currentDevice().name + ' | Chế độ: ' + currentDevice().modeName + '\n' + '   - Vai trò thao tác: ' + modeTxt(),
+      '   - Tuân thủ Checklist an toàn trước nối: ' + done + '/7 mục',
+      '   - Đề xuất máy khởi đầu (6 mL/kg): VT ' + (w ? Math.round(cfg.vtMlKg * w) : '—') + ' mL, f ' + cfg.rr + ' l/p, PEEP ' + cfg.peep + ' cmH₂O, FiO₂ ' + cfg.fio2 + '%, I:E 1:' + cfg.ie + ', Pmax ' + cfg.pmax + ' cmH₂O',
+      '',
+      '3. THÔNG SỐ ĐO THỰC TẾ & CƠ HỌC PHỔI (Sau nối máy):',
+      '   - Khí đạo: Ppeak ' + (num('in-ppeak') !== null ? num('in-ppeak') + ' cmH₂O' : '—') + ' | Pplat ' + (num('in-pplat') !== null ? num('in-pplat') + ' cmH₂O' : '—'),
+      '   - PEEP: PEEP cài ' + (num('in-peep-act') !== null ? num('in-peep-act') + ' cmH₂O' : '—') + ' | Auto-PEEP ' + (num('in-autopeep') !== null ? num('in-autopeep') + ' cmH₂O' : '—'),
+      '   - Thể tích & Tần số: VT cài ' + (num('in-vt-set') !== null ? num('in-vt-set') + ' mL' : '—') + ' | VT đo ' + (num('in-vt-act') !== null ? num('in-vt-act') + ' mL' : '—') + ' | f đo ' + (num('in-rr-act') !== null ? num('in-rr-act') + ' l/p' : '—'),
+      '   - Oxy hóa: SpO₂ ' + (num('in-spo2') !== null ? num('in-spo2') + '%' : '—') + ' với FiO₂ máy ' + (num('in-fio2-actual') !== null ? num('in-fio2-actual') + '%' : '—'),
+      '   - Đường thở & Huyết động: Cuff ' + (num('in-cuff') !== null ? num('in-cuff') + ' cmH₂O' : '—') + ' | Mạch ' + (num('in-hr') !== null ? num('in-hr') + ' l/p' : '—') + ' | HA ' + (num('in-sbp') !== null ? num('in-sbp') + (num('in-dbp') !== null ? '/' + num('in-dbp') : '') + ' mmHg' : '—') + (window.EMERGENCY_CALC && window.EMERGENCY_CALC.calcMap(num('in-sbp'), num('in-dbp')) !== null ? ' (MAP ' + window.EMERGENCY_CALC.calcMap(num('in-sbp'), num('in-dbp')) + ')' : ''),
+      '',
+      '4. CHỈ SỐ PHÂN TÍCH TỰ ĐỘNG (Hỗ trợ tuyến cơ sở chưa có khí máu):',
+      '   - Tỷ lệ S/F (SpO₂/FiO₂): ' + ($('pf-value') ? $('pf-value').textContent : '—'),
+      '   - Áp lực đẩy Driving Pressure (ΔP = Pplat - Total PEEP): ' + ($('driving-value') ? $('driving-value').textContent : '—'),
+      '   - Chênh áp sức cản (Ppeak − Pplat): ' + ($('resist-value') ? $('resist-value').textContent : '—'),
+      '   - Độ giãn nở tĩnh của phổi Cstat: ' + ($('cstat-value') ? $('cstat-value').textContent : '—'),
+      '   - Thông khí phút VE: ' + ($('ve-value') ? $('ve-value').textContent : '—'),
+      '',
+      '5. CẢNH BÁO AN TOÀN ĐÃ PHÁT HIỆN:',
+      (alerts.length ? alerts.map(function(a) { return '   [' + (a[0] === 'alert-red' ? 'ĐỎ - NGUY CƠ CAO' : 'HỔ PHÁCH - LƯU Ý') + '] ' + a[1]; }).join('\n') : '   Không có cảnh báo bất thường.'),
+      '',
+      '6. TIÊN LƯỢNG MỨC ĐỘ NẶNG & TỬ VONG (SOFA / APACHE II):\n' +   ((state.prognosis && state.prognosis.sofaScore !== null) ? '   - Điểm SOFA: ' + state.prognosis.sofaScore + '/24đ (Tử vong ước tính ' + state.prognosis.sofaMortality + ')\n   - Điểm APACHE II: ' + state.prognosis.apacheScore + '/71đ (Tử vong nội viện ' + state.prognosis.apacheMortality + ')\n   - Đã tư vấn giải thích mức độ nặng cho gia đình người bệnh.\n' : '   Chưa ghi nhận đánh giá thang điểm.\n') + '\n' +   '7. LỊCH SỬ SỰ KIỆN CA TRỰC (TIMELINE):',
+      ((state.events && state.events.length) ? state.events.map(function(e) { return '   - ' + clock(e.at) + ': ' + e.label; }).join('\n') : '   Chưa ghi nhận sự kiện.'),
+      '',
+      '----------------------------------------------------------------',
+      'Ghi chú an toàn: Toàn bộ dữ liệu ca bệnh đã được lược bỏ định danh cá nhân.',
+      'Bác sĩ điều trị đối chiếu trực tiếp màn hình máy thở trước khi lưu hồ sơ.',
+      'Xuất từ Emergency Vent Assist v1.11.1'
+    ];
+
+    return lines.join('\n');
+  }
+
+  $('export-summary-btn').addEventListener('click', function () {
+    $('summary-text').value = buildFullSummary();
+    $('summary-copy-msg').textContent = '';
+    openModal('m-summary');
+  });
+
+  $('copy-summary-text-btn').addEventListener('click', function () {
+    var ta = $('summary-text');
+    var msg = $('summary-copy-msg');
+    function done() {
+      msg.textContent = 'Đã sao chép toàn bộ tóm tắt phiên vào clipboard.';
+    }
+    function fallback() {
+      ta.focus();
+      ta.select();
+      msg.textContent = 'Đã chọn toàn bộ văn bản; bấm Ctrl+C để sao chép.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
   // ---------- Sao chép SBAR ----------
   function copySbar() {
     var ta = $('sbar');
     var msg = $('copy-msg');
     function done() {
       msg.textContent = 'Đã sao chép. Đối chiếu máy trước khi dán hồ sơ; xóa phiên sau bàn giao.';
+      if (!sessionTracked.sbar) {
+        incrementStat('sbarCopied');
+        sessionTracked.sbar = true;
+      }
     }
     function fallback() {
       ta.removeAttribute('readonly');
@@ -1241,7 +2394,409 @@
       fallback();
     }
   }
+  // ---------- Chế độ Mô phỏng / Huấn luyện ----------
+  function setSimMode(active) {
+    state.isSim = !!active;
+    $('sim-banner').hidden = !state.isSim;
+    var toggleBtn = $('toggle-sim-btn');
+    if (toggleBtn) {
+      toggleBtn.textContent = state.isSim ? 'Đang mô phỏng (Bấm thoát)' : 'Mô phỏng luyện tập';
+      toggleBtn.style.background = state.isSim ? '#b45309' : '#334155';
+    }
+    if (state.isSim) {
+      incrementStat('simSessions');
+    }
+    render();
+  }
+
+  function loadSimPreset(type) {
+    if (!state.isSim) setSimMode(true);
+    if (type === 'copd') {
+      state.sex = 'M';
+      state.height = 168;
+      state.profile = 'copd';
+      state.mode = 'general';
+      ['pre1', 'pre2', 'pre3', 'pre4', 'pre5', 'pre7'].forEach(function (id) { $(id).checked = true; });
+      $('h-src').value = 'uoc-luong';
+      $('in-vt-set').value = 420;
+      $('in-vt-act').value = 415;
+      $('in-rr-act').value = 22;
+      $('in-peep-act').value = 5;
+      $('in-autopeep').value = 4;
+      $('in-spo2').value = 89;
+      $('in-fio2-actual').value = 50;
+      $('in-ppeak').value = 38;
+      $('in-pplat').value = 24;
+      $('in-hr').value = 110;
+      $('in-sbp').value = 140;
+      $('in-cuff').value = 25;
+      state.intubatedAt = Date.now() - 10 * 60 * 1000;
+      recordEvent('Nạp ca mô phỏng: Đợt cấp COPD nặng');
+    } else if (type === 'ards') {
+      state.sex = 'F';
+      state.height = 156;
+      state.profile = 'baseline';
+      state.mode = 'general';
+      ['pre1', 'pre2', 'pre3', 'pre4', 'pre5', 'pre7'].forEach(function (id) { $(id).checked = true; });
+      $('h-src').value = 'nam';
+      $('in-vt-set').value = 300;
+      $('in-vt-act').value = 295;
+      $('in-rr-act').value = 24;
+      $('in-peep-act').value = 8;
+      $('in-autopeep').value = 0;
+      $('in-spo2').value = 88;
+      $('in-fio2-actual').value = 80;
+      $('in-ppeak').value = 36;
+      $('in-pplat').value = 32;
+      $('in-hr').value = 125;
+      $('in-sbp').value = 105;
+      $('in-cuff').value = 26;
+      state.intubatedAt = Date.now() - 15 * 60 * 1000;
+      recordEvent('Nạp ca mô phỏng: Phù phổi / ARDS');
+    }
+    setTab(1);
+    render();
+  }
+
+  $('toggle-sim-btn').addEventListener('click', function () {
+    if (state.isSim) {
+      if (window.confirm('Thoát chế độ mô phỏng và xóa dữ liệu tập huấn?')) {
+        setSimMode(false);
+        clearSession();
+      }
+    } else {
+      if (window.confirm('Bật chế độ mô phỏng / tập huấn? Màn hình sẽ gắn cờ cảnh báo mô phỏng và không ảnh hưởng đến dữ liệu bệnh nhân thật.')) {
+        clearSession();
+        setSimMode(true);
+      }
+    }
+  });
+
+  $('sim-exit-btn').addEventListener('click', function () {
+    if (window.confirm('Thoát chế độ mô phỏng và trở về màn hình lâm sàng bình thường?')) {
+      setSimMode(false);
+      clearSession();
+    }
+  });
+
+  $('sim-load-copd').addEventListener('click', function () { loadSimPreset('copd'); });
+  $('sim-load-ards').addEventListener('click', function () { loadSimPreset('ards'); });
+
+  // Prognosis listeners
+  ['sofa-variant', 'sofa-resp', 'sofa-coag', 'sofa-liver', 'sofa-cv', 'sofa-cns', 'sofa-renal', 'apache-age', 'apache-chronic'].forEach(function(id) {
+    if ($(id)) $(id).addEventListener('change', calculateScores);
+  });
+  if ($('apache-aps')) {
+    $('apache-aps').addEventListener('input', function(e) {
+      if ($('apache-aps-val')) $('apache-aps-val').textContent = e.target.value;
+      calculateScores();
+    });
+  }
+  if ($('copy-counsel-btn')) {
+    $('copy-counsel-btn').addEventListener('click', function() {
+      var ta = $('counsel-text');
+      var msg = $('counsel-msg');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function() {
+          msg.textContent = 'Đã sao chép mẫu tư vấn gia đình vào clipboard.';
+        });
+      } else {
+        ta.select();
+        msg.textContent = 'Đã chọn văn bản; bấm Ctrl+C để sao chép.';
+      }
+    });
+  }
+  if ($('save-prognosis-btn')) {
+    $('save-prognosis-btn').addEventListener('click', function() {
+      var scores = calculateScores();
+      state.prognosis = {
+        sofaScore: scores.sofa,
+        apacheScore: scores.apache,
+        sofaMortality: scores.sofaMort,
+        apacheMortality: scores.apacheMort,
+        sofaVariant: $('sofa-variant') ? $('sofa-variant').value : 'sofa2',
+        evaluatedAt: Date.now()
+      };
+      recordEvent('Đánh giá tiên lượng: SOFA ' + scores.sofa + 'đ, APACHE II ' + scores.apache + 'đ');
+      renderPrognosisSummary();
+      render();
+      closeModal($('m-prognosis'));
+    });
+  }
+
+  // ---------- RSI & Thuốc vận mạch / An thần ----------
+  function renderRsiModal() {
+    if (!window.EMERGENCY_CALC) return;
+    var wEl = $('rsi-weight');
+    var w = wEl ? Number(wEl.value) : 60;
+    if (!isFinite(w) || w < 30 || w > 200) w = 60;
+    var shock = $('rsi-shock') ? $('rsi-shock').checked : false;
+    var ett = window.EMERGENCY_CALC.calcEttGuide(state.sex, state.height);
+    if ($('rsi-ett-box')) {
+      $('rsi-ett-box').innerHTML =
+        '<strong>Gợi ý ống Nội khí quản (' + sexTxt() + ', ' + state.height + ' cm):</strong><br>' +
+        '• Cỡ ống (ID): <strong>' + ett.size + '</strong><br>' +
+        '• Độ sâu cố định ngang răng/khóe môi: <strong>' + ett.depth + '</strong> (khoảng chuẩn ' + ett.range + ')';
+    }
+    var drugs = window.EMERGENCY_CALC.calcRsiDoses(w, pbw(), shock);
+    var box = $('rsi-drugs-box');
+    if (box) {
+      box.innerHTML = '';
+      drugs.forEach(function (d) {
+        var card = document.createElement('div');
+        card.className = 'drug-card ' + (d.priority === 'prefer' ? 'drug-prefer' : (d.priority === 'avoid' ? 'drug-avoid' : (d.priority === 'caution' ? 'drug-caution' : '')));
+        var head = document.createElement('div');
+        head.style.display = 'flex';
+        head.style.justifyContent = 'space-between';
+        head.style.flexWrap = 'wrap';
+        head.style.gap = '6px';
+        var title = document.createElement('strong');
+        title.textContent = d.name + ' (' + d.group + ')';
+        var badge = document.createElement('span');
+        badge.className = 'pill-badge ' + (d.priority === 'prefer' ? 'pill-prefer' : (d.priority === 'avoid' ? 'pill-avoid' : (d.priority === 'caution' ? 'pill-caution' : '')));
+        badge.textContent = d.priority === 'avoid' ? 'TRÁNH KHI SỐC' : d.calcText;
+        head.appendChild(title);
+        head.appendChild(badge);
+        var meta = document.createElement('div');
+        meta.className = 'small';
+        meta.style.marginTop = '4px';
+        meta.textContent = 'Liều: ' + d.doseRange + ' → ' + d.calcText + '. ' + d.note;
+        card.appendChild(head);
+        card.appendChild(meta);
+        box.appendChild(card);
+      });
+    }
+  }
+
+  function applyVasopressorPreset(drugId) {
+    if (!window.EMERGENCY_CALC) return;
+    var spec = window.EMERGENCY_CALC.VASOPRESSORS[drugId];
+    if (!spec) return;
+    $('vp-mg').value = spec.defaultMg;
+    $('vp-vol').value = spec.defaultVol;
+    $('vp-dose').value = spec.defaultDose;
+    $('vp-dose').min = spec.minDose;
+    $('vp-dose').max = spec.maxDose;
+    $('vp-dose').step = spec.step;
+    var mgBox = $('vp-mg-presets');
+    if (mgBox) {
+      mgBox.innerHTML = '';
+      spec.presetMgs.forEach(function (m) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quick-dose-btn';
+        b.textContent = m + ' mg';
+        b.addEventListener('click', function () { $('vp-mg').value = m; renderDrugsModal(); });
+        mgBox.appendChild(b);
+      });
+    }
+    var doseBox = $('vp-dose-presets');
+    if (doseBox) {
+      doseBox.innerHTML = '';
+      spec.quickDoses.forEach(function (q) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quick-dose-btn';
+        b.textContent = q + ' mcg/kg/p';
+        b.addEventListener('click', function () { $('vp-dose').value = q; renderDrugsModal(); });
+        doseBox.appendChild(b);
+      });
+    }
+  }
+
+  function renderDrugsModal() {
+    if (!window.EMERGENCY_CALC) return;
+    var drugId = $('vp-drug') ? $('vp-drug').value : 'noradrenaline';
+    var spec = window.EMERGENCY_CALC.VASOPRESSORS[drugId];
+    var w = Number($('vp-weight').value);
+    var mg = Number($('vp-mg').value);
+    var vol = Number($('vp-vol').value);
+    var dose = Number($('vp-dose').value);
+    var res = window.EMERGENCY_CALC.calcVasopressorRate({ weightKg: w, drugMg: mg, volumeMl: vol, doseMcgKgMin: dose });
+    var resBox = $('vp-result');
+    if (resBox) {
+      if (!res) {
+        resBox.innerHTML = '<strong>Nhập đủ cân nặng, lượng thuốc, thể tích và liều hợp lệ (&gt; 0).</strong>';
+      } else {
+        resBox.innerHTML =
+          '<div style="font-size:1.35rem;font-weight:900;color:var(--green);">Tốc độ truyền: ' + res.rateMlPerHour.toFixed(2) + ' mL/giờ</div>' +
+          '<div class="small" style="margin-top:4px;">• Thuốc: <strong>' + spec.name + '</strong> (' + spec.ampoule + ')</div>' +
+          '<div class="small">• Nồng độ pha: <strong>' + res.concMcgPerMl + ' mcg/mL</strong> (' + mg + ' mg / ' + vol + ' mL) · Tổng liều: <strong>' + res.mcgPerHour + ' mcg/giờ</strong></div>' +
+          '<div class="muted small" style="margin-top:4px;">' + spec.note + ' Nên truyền qua đường TM trung tâm; nếu dùng TM ngoại biên phải đặt kim lớn và kiểm tra thoát mạch mỗi 15–30 phút.</div>';
+      }
+    }
+    var qTable = $('vp-quick-table');
+    if (qTable && spec && isFinite(w) && w > 0 && isFinite(mg) && mg > 0 && isFinite(vol) && vol > 0) {
+      var rows = spec.quickDoses.map(function (q) {
+        var r = window.EMERGENCY_CALC.calcVasopressorRate({ weightKg: w, drugMg: mg, volumeMl: vol, doseMcgKgMin: q });
+        return '<tr><td>' + q + ' mcg/kg/phút</td><td><strong>' + (r ? r.rateMlPerHour.toFixed(2) : '—') + ' mL/giờ</strong></td></tr>';
+      }).join('');
+      qTable.innerHTML = '<table class="stats-table"><thead><tr><th>Bậc liều tham khảo</th><th style="text-align:right">Tốc độ BTĐ</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    } else if (qTable) {
+      qTable.innerHTML = '';
+    }
+    var sedBox = $('sed-guide-box');
+    if (sedBox) {
+      var sedList = window.EMERGENCY_CALC.calcSedationGuide(isFinite(w) && w >= 30 ? w : 60);
+      sedBox.innerHTML = '';
+      sedList.forEach(function (s) {
+        var card = document.createElement('div');
+        card.className = 'drug-card';
+        var title = document.createElement('strong');
+        title.textContent = s.name + ' — ' + s.rateRange;
+        var detail = document.createElement('div');
+        detail.className = 'small';
+        detail.style.marginTop = '4px';
+        detail.textContent = 'Pha: ' + s.mix + ' | Liều: ' + s.doseRange + '. ' + s.caution;
+        card.appendChild(title);
+        card.appendChild(detail);
+        sedBox.appendChild(card);
+      });
+    }
+  }
+
+  if ($('rsi-weight')) $('rsi-weight').addEventListener('input', renderRsiModal);
+  if ($('rsi-shock')) $('rsi-shock').addEventListener('change', renderRsiModal);
+  if ($('vp-drug')) {
+    $('vp-drug').addEventListener('change', function (e) {
+      applyVasopressorPreset(e.target.value);
+      renderDrugsModal();
+    });
+  }
+  ['vp-weight', 'vp-mg', 'vp-vol', 'vp-dose'].forEach(function (id) {
+    if ($(id)) $(id).addEventListener('input', renderDrugsModal);
+  });
+
+  // ---------- Bảng PEEP/FiO2 & Tính bình Oxy vận chuyển ----------
+  function renderPeepTableModal() {
+    if (!window.VENT_TOOLS) return;
+    var fio2 = num('in-fio2-actual');
+    var peep = num('in-peep-act');
+    var ap = num('in-autopeep');
+    var sbp = num('in-sbp'), dbp = num('in-dbp');
+    var mapVal = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcMap(sbp, dbp) : null;
+    var matched = window.VENT_TOOLS.matchPeepFio2Row(fio2);
+
+    var tbody = $('peep-table-body');
+    if (tbody) {
+      tbody.innerHTML = '';
+      window.VENT_TOOLS.ARDSNET_LOWER_PEEP.forEach(function (row) {
+        var tr = document.createElement('tr');
+        if (matched && matched.fio2 === row.fio2) tr.className = 'peep-row-active';
+        var td1 = document.createElement('td');
+        td1.textContent = row.fio2 + '%';
+        var td2 = document.createElement('td');
+        td2.textContent = row.peep + ' cmH₂O';
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tbody.appendChild(tr);
+      });
+    }
+
+    var ctx = $('peep-current-context');
+    if (ctx) {
+      var warnings = [];
+      if ((sbp !== null && sbp < 90) || (mapVal !== null && mapVal < 65)) {
+        warnings.push('Đang tụt huyết áp (SBP < 90 hoặc MAP < 65): PEEP cao làm giảm hồi lưu tĩnh mạch và tụt HA nặng thêm.');
+      }
+      if (ap !== null && ap > 0) {
+        warnings.push('Đang có Auto-PEEP (' + ap + ' cmH₂O): cẩn trọng khi tăng PEEP ngoài, hội chẩn Hồi sức trước.');
+      }
+      if (state.profile === 'copd') {
+        warnings.push('Đang chọn profile COPD: mục tiêu SpO₂ là 88–92%, tránh lạm dụng PEEP cao gây bẫy khí.');
+      }
+      ctx.innerHTML =
+        '<div><strong>Hiện tại trên máy:</strong> FiO₂ ' + (fio2 !== null ? fio2 + '%' : 'chưa nhập') + ' · PEEP cài ' + (peep !== null ? peep + ' cmH₂O' : 'chưa nhập') + '</div>' +
+        '<div class="small" style="margin-top:4px;"><strong>Bậc ARDSNet tham khảo gần nhất:</strong> ' + (matched ? 'FiO₂ ' + matched.fio2 + '% → PEEP ' + matched.peep + ' cmH₂O' : 'Nhập FiO₂ trên máy (Tab 2) để tự động đối chiếu dòng.') + '</div>' +
+        (warnings.length ? '<div class="alert alert-red" style="margin:8px 0 0;font-size:.86rem;">' + warnings.join('<br>') + '</div>' : '');
+    }
+  }
+
+  function renderTransportModal() {
+    if (!window.VENT_TOOLS) return;
+    var cyl = Number($('o2-size').value);
+    var bar = Number($('o2-bar').value);
+    var resBar = Number($('o2-reserve').value);
+    var flow = Number($('o2-flow').value);
+    var res = window.VENT_TOOLS.calcOxygenCylinderMinutes({
+      cylinderLiters: cyl, pressureBar: bar, reserveBar: resBar, flowLMin: flow
+    });
+    var box = $('o2-result');
+    if (!box) return;
+    if (!res) {
+      box.innerHTML = '<strong>Nhập dung tích bình, áp suất (bar) và lưu lượng hợp lệ.</strong>';
+      return;
+    }
+    if (res.depleted) {
+      box.innerHTML = '<div class="alert alert-red" style="margin:0;">Bình đã chạm ngưỡng dự trữ (' + resBar + ' bar) — ĐỔI BÌNH ĐẦY TRƯỚC KHI VẬN CHUYỂN!</div>';
+      return;
+    }
+    box.innerHTML =
+      '<div style="font-size:1.3rem;font-weight:900;color:var(--green);">Còn ' + res.minutes + ' phút · Vận chuyển an toàn ≤ ' + res.safeTripMinutes + ' phút</div>' +
+      '<div class="small" style="margin-top:4px;">• Thể tích O₂ khả dụng (trừ ' + resBar + ' bar dự trữ): <strong>' + res.usableLiters + ' Lít</strong> tại lưu lượng <strong>' + flow + ' L/phút</strong>.</div>' +
+      '<div class="muted small" style="margin-top:4px;">Quy tắc an toàn 50%: Chỉ lên kế hoạch chuyến đi ≤ <strong>' + res.safeTripMinutes + ' phút</strong> (đã dự phòng tắc thang máy/chờ chụp CT). Nếu bóp bóng Ambu cần tối thiểu 15 L/phút.</div>';
+  }
+
+  ['o2-size', 'o2-bar', 'o2-reserve', 'o2-flow'].forEach(function (id) {
+    if ($(id)) {
+      $(id).addEventListener('input', renderTransportModal);
+      $(id).addEventListener('change', renderTransportModal);
+    }
+  });
+  if ($('o2-autofill')) {
+    $('o2-autofill').addEventListener('click', function () {
+      if (!window.VENT_TOOLS) return;
+      var cfg = currentSettings();
+      var vtVal = num('in-vt-act') !== null ? num('in-vt-act') : (num('in-vt-set') !== null ? num('in-vt-set') : (pbw() ? Math.round(cfg.vtMlKg * pbw()) : 400));
+      var rrUsed = num('in-rr-act') !== null ? num('in-rr-act') : cfg.rr;
+      var ve = (vtVal * rrUsed) / 1000;
+      var fio2 = num('in-fio2-actual') !== null ? num('in-fio2-actual') : cfg.fio2;
+      var est = window.VENT_TOOLS.estimateVentO2Flow(ve, fio2, 2);
+      if (est !== null && $('o2-flow')) {
+        $('o2-flow').value = est;
+        renderTransportModal();
+      }
+    });
+  }
+
   $('copy-sbar').addEventListener('click', copySbar);
+
+  $('copy-stats-btn').addEventListener('click', function () {
+    var st = loadStats();
+    var txt = [
+      '=== THỐNG KÊ SỬ DỤNG ỨNG DỤNG MÁY THỞ CẤP CỨU ===',
+      'Lần đầu ghi nhận: ' + (st.firstUsed || '—'),
+      'Lần dùng gần nhất: ' + (st.lastUsed || '—'),
+      'Tổng số phiên: ' + st.sessions,
+      'Số ca hoàn tất checklist trước nối: ' + st.checklists + ' (' + (st.sessions ? Math.round(st.checklists / st.sessions * 100) : 0) + '%)',
+      'Số ca ghi giờ nối máy: ' + st.intubations,
+      'Số ca xuất/sao chép SBAR: ' + st.sbarCopied,
+      'Số ca xuất hiện cảnh báo đỏ: ' + st.redAlertsFired,
+      'Số ca Hồi sức đến hỗ trợ: ' + st.specArrived,
+      'Số ca Hồi sức đến trong 30 phút: ' + st.specInTime + (st.specArrived ? ' (' + Math.round(st.specInTime / st.specArrived * 100) + '%)' : ''),
+      'Số phiên mô phỏng: ' + st.simSessions,
+      'Dữ liệu lưu cục bộ tại máy trạm, hoàn toàn ẩn danh.'
+    ].join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        $('stats-msg').textContent = 'Đã sao chép số liệu thống kê vào clipboard.';
+      }, function () {
+        $('stats-msg').textContent = 'Lỗi sao chép tự động; vui lòng kiểm tra quyền trình duyệt.';
+      });
+    } else {
+      $('stats-msg').textContent = 'Trình duyệt không hỗ trợ sao chép tự động.';
+    }
+  });
+
+  $('reset-stats-btn').addEventListener('click', function () {
+    if (window.confirm('Bạn có chắc muốn đặt lại toàn bộ thống kê sử dụng về 0? Hành động này không thể hoàn tác.')) {
+      try {
+        localStorage.removeItem(STATS_KEY);
+      } catch (e) {}
+      renderStatsView();
+      $('stats-msg').textContent = 'Đã đặt lại toàn bộ thống kê.';
+    }
+  });
 
   // ---------- Modal cấp cứu ----------
   var lastFocus = null;
@@ -1250,6 +2805,37 @@
     var m = $(id);
     m.hidden = false;
     document.querySelector('.wrap').inert = true;
+    if (id === 'm-stats') {
+      renderStatsView();
+      if ($('stats-msg')) $('stats-msg').textContent = '';
+    }
+    if (id === 'm-prognosis') {
+      autoSuggestSofaFromMeasurements();
+      calculateScores();
+      if ($('counsel-msg')) $('counsel-msg').textContent = '';
+    }
+    if (id === 'm-rsi') {
+      if ($('rsi-shock')) {
+        var sbpNow = num('in-sbp'), dbpNow = num('in-dbp');
+        var mapNow = window.EMERGENCY_CALC ? window.EMERGENCY_CALC.calcMap(sbpNow, dbpNow) : null;
+        if ((sbpNow !== null && sbpNow < 90) || (mapNow !== null && mapNow < 65)) {
+          $('rsi-shock').checked = true;
+        }
+      }
+      renderRsiModal();
+    }
+    if (id === 'm-drugs') {
+      if ($('vp-mg-presets') && !$('vp-mg-presets').children.length) {
+        applyVasopressorPreset($('vp-drug') ? $('vp-drug').value : 'noradrenaline');
+      }
+      renderDrugsModal();
+    }
+    if (id === 'm-peep-table') {
+      renderPeepTableModal();
+    }
+    if (id === 'm-transport') {
+      renderTransportModal();
+    }
     var c = m.querySelector('[data-close]');
     if (c) c.focus();
   }
@@ -1282,10 +2868,36 @@
     }
   });
 
+  function initDiagrams() {
+    if (!window.VENT_DIAGRAMS) return;
+    var map = {
+      'fig-pbw-measure': window.VENT_DIAGRAMS.pbwMeasureSvg,
+      'fig-dope': window.VENT_DIAGRAMS.dopeGridSvg,
+      'fig-lemon': window.VENT_DIAGRAMS.lemonMallampatiSvg,
+      'fig-airway': window.VENT_DIAGRAMS.airwayVapSvg,
+      'fig-alarm-flow': window.VENT_DIAGRAMS.alarmFlowchartSvg,
+      'fig-workflow': window.VENT_DIAGRAMS.workflow3StepsSvg,
+      'fig-exp-pause': window.VENT_DIAGRAMS.expPauseSvg
+    };
+    Object.keys(map).forEach(function (id) {
+      if ($(id) && typeof map[id] === 'function') {
+        $(id).innerHTML = map[id]();
+      }
+    });
+  }
+
   // ---------- Khởi động ----------
+  initDiagrams();
+  initDevices();
   initProfiles();
   try { sessionStorage.removeItem('vent-assist-session-v1'); } catch (ignore) {}
-  restoreSession();
+  var restored = restoreSession();
+  if (!restored) {
+    incrementStat('sessions');
+    sessionTracked.session = true;
+  } else {
+    sessionTracked.session = true;
+  }
   setTab(state.tab || 0);
   render();
   updateTimer();

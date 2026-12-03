@@ -1,0 +1,85 @@
+/* Ventilator device profiles commonly used in Vietnam emergency/ICU departments.
+ * All models configured for the current Lung-Protective VC-A/C (VCV) ventilation strategy.
+ */
+window.VENT_DEVICES = [
+  {
+    id: 'neumovent',
+    name: 'TECME Neumovent TS',
+    shortName: 'Neumovent TS',
+    origin: 'Argentina / Phổ biến tuyến cơ sở & cấp cứu',
+    modeName: 'VC-A/C (VCV)',
+    modeDescription: 'Kiểm soát thể tích Hỗ trợ/Điều khiển (VCV trên màn hình TS)',
+    vtFormat: 'Cài theo mL hoặc Lít (vd: 380 mL = 0.380 L)',
+    flowTiming: 'Cài Tần số f, Tỷ lệ I:E 1:2 (hoặc thời gian hít vào Ti)',
+    trigger: 'Flow Trigger (1–3 L/phút) hoặc Pressure Trigger',
+    pmaxNote: 'Pmax báo động cài 40 cmH₂O; máy xả van khi chạm Pmax',
+    inspHoldKey: 'Phím [Insp Pause] (giữ ≤ 7 giây để đọc Pplat)',
+    expHoldKey: 'Phím [Exp Pause] (giữ để đọc Auto-PEEP)',
+    airSource: 'Cần nguồn Oxy và Khí nén trung tâm (hoặc máy nén khí ngoài)',
+    manualRef: 'Operator\'s Manual TECME Neumovent TS'
+  },
+  {
+    id: 'pb840',
+    name: 'Puritan Bennett 840 / 980 (PB 840)',
+    shortName: 'PB 840 / 980',
+    origin: 'Medtronic / Phổ biến hàng đầu tại ICU & Cấp cứu BV tuyến tỉnh & Trung ương',
+    modeName: '(A/C) - VCV',
+    modeDescription: 'Volume Control Assist/Control (chọn A/C -> VCV trên giao diện)',
+    vtFormat: 'Cài trực tiếp thể tích VT theo mL (trên phím xoay / màn hình)',
+    flowTiming: 'Cài Peak Flow (Vmax 40–60 L/phút) và dạng sóng Decelerating (giảm dần) hoặc Square (vuông)',
+    trigger: 'V-sens (Flow trigger 2–3 L/phút) hoặc P-sens (1–2 cmH₂O)',
+    pmaxNote: 'Báo động [High Ckt Press] (Pmax) cài 40 cmH₂O',
+    inspHoldKey: 'Phím cứng [Inspiratory Hold] trên thanh điều khiển dưới',
+    expHoldKey: 'Phím cứng [Expiratory Hold] trên thanh điều khiển dưới',
+    airSource: 'Cần nguồn Oxy và Khí nén áp lực cao (2.8–6 bar) hoặc máy nén PB 806',
+    manualRef: 'Puritan Bennett 840 Series Ventilator System Operator\'s Manual'
+  },
+  {
+    id: 'draeger',
+    name: 'Dräger Evita (2 dura / V300 / V500)',
+    shortName: 'Dräger Evita',
+    origin: 'Dräger (Đức) / Phổ biến tại Cấp cứu & Hồi sức tích cực bệnh viện lớn',
+    modeName: 'VC-AC (hoặc IPPV)',
+    modeDescription: 'Volume Control Assist/Control (trên Evita 2 dura mang tên IPPV / Assist)',
+    vtFormat: 'Evita 2 dura cài VT theo Lít (vd 0.38 L); Evita V300/V500 cài theo mL',
+    flowTiming: 'Cài Tần số f (1/min) và Thời gian hít vào Ti (s) hoặc Tỷ lệ I:E (1:2)',
+    trigger: 'Flow Trigger (mặc định 2.0 L/min)',
+    pmaxNote: 'Báo động [Paw High] cài 40 mbar (cmH₂O)',
+    inspHoldKey: 'Phím [Insp. Hold] hoặc đọc trực tiếp Pplat nếu bật Tpause 10–20%',
+    expHoldKey: 'Phím [Exp. Hold] hoặc menu Special Procedure -> PEEPi',
+    airSource: 'Cần nguồn khí nén trung tâm hoặc máy nén khí MedAir chuyên dụng',
+    manualRef: 'Dräger Evita Series Instructions for Use'
+  },
+  {
+    id: 'mindray',
+    name: 'Mindray SV300 / SV600 / SV800',
+    shortName: 'Mindray SV300/600',
+    origin: 'Mindray / Rất phổ biến tuyến cơ sở, BV huyện, khu vực do có turbine độc lập',
+    modeName: 'V-A/C',
+    modeDescription: 'Volume Assist/Control (chọn chế độ V-A/C trên màn hình cảm ứng)',
+    vtFormat: 'Cài VT theo mL trên thanh trượt cảm ứng',
+    flowTiming: 'Cài Tần số f, Tỷ lệ I:E (1:2.0) hoặc Tinsp (s)',
+    trigger: 'Flow Trigger (1–3 L/min) hoặc Pressure Trigger (-1 đến -2 cmH₂O)',
+    pmaxNote: 'Báo động [Paw High] cài 40 cmH₂O (ngắt dòng khi quá áp)',
+    inspHoldKey: 'Menu [Special Functions] -> chọn [Insp Hold]',
+    expHoldKey: 'Menu [Special Functions] -> chọn [Exp Hold]',
+    airSource: 'Tích hợp Turbine khí độc lập, CHỈ CẦN OXY (không cần máy nén khí)',
+    manualRef: 'Mindray SV300/SV600 Ventilator Operator\'s Manual'
+  },
+  {
+    id: 'hamilton',
+    name: 'Hamilton-C1 / C3 / T1',
+    shortName: 'Hamilton-C1/C3',
+    origin: 'Hamilton Medical (Thụy Sĩ) / Phổ biến xe cấp cứu 115 & phòng hồi sức cấp cứu',
+    modeName: '(S)CMV (hoặc APVcmv)',
+    modeDescription: 'Synchronized Controlled Mandatory Ventilation (hoặc APV kiểm soát thể tích)',
+    vtFormat: 'Cài Vt theo mL',
+    flowTiming: 'Cài Rate (f), I:E (1:2) hoặc Tinsp, P-ramp (thời gian tăng áp 50–100 ms)',
+    trigger: 'Flow trigger (2.0 L/min)',
+    pmaxNote: 'Báo động [Pressure High] cài 40 cmH₂O',
+    inspHoldKey: 'Phím [Tools] -> chọn [Insp Hold] (tối đa 15 giây)',
+    expHoldKey: 'Phím [Tools] -> chọn [Exp Hold]',
+    airSource: 'Tích hợp Turbine khí tốc độ cao, siêu êm, có pin trong chạy nhiều giờ',
+    manualRef: 'Hamilton-C1 Operator\'s Manual'
+  }
+];

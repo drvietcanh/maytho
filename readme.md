@@ -1,6 +1,6 @@
 # Hỗ Trợ Cài Đặt Máy Thở Cấp Cứu (Emergency Vent Assist)
 
-Công cụ tham khảo thông số khởi đầu cho máy thở TECME Neumovent TS trong cấp cứu và hồi sức tích cực. Ứng dụng là Progressive Web App (PWA), chạy hoàn toàn trên trình duyệt, không có máy chủ. Dữ liệu phiên được giữ tạm trong `sessionStorage` của tab để khôi phục sau tải lại; bản lưu không được khôi phục nếu lần lưu cuối đã quá 2 giờ. Cần xóa phiên trên thiết bị dùng chung.
+Công cụ tham khảo thông số khởi đầu cho các dòng máy thở phổ biến tại Việt Nam (TECME Neumovent TS, Puritan Bennett 840/980, Dräger Evita, Mindray SV300/SV600, Hamilton-C1/C3) trong cấp cứu và hồi sức tích cực. Ứng dụng đồng nhất duy nhất một chế độ thở kiểm soát thể tích **VC-A/C (VCV)** bảo vệ phổi theo khuyến cáo chuẩn của Bộ Y tế và quốc tế. Ứng dụng là Progressive Web App (PWA), chạy hoàn toàn trên trình duyệt, không có máy chủ. Dữ liệu phiên được giữ tạm trong `sessionStorage` của tab để khôi phục sau tải lại; bản lưu không được khôi phục nếu lần lưu cuối đã quá 2 giờ. Cần xóa phiên trên thiết bị dùng chung.
 
 > **Cảnh báo:** Đây là công cụ tham khảo, không phải thiết bị y tế đã được thẩm định. Mọi thông số phải đối chiếu với hướng dẫn sử dụng của máy (Operator's Manual) và phác đồ của đơn vị trước khi áp dụng. Không dùng ứng dụng này để thay thế phán đoán lâm sàng.
 
@@ -10,12 +10,18 @@ Công cụ tham khảo thông số khởi đầu cho máy thở TECME Neumovent 
 
 ```
 vent-assist/
-├── index.html        # Giao diện, CSS và JavaScript (một tệp)
+├── index.html        # Giao diện, CSS và JavaScript
 ├── manifest.json     # Cấu hình Web App Manifest
 ├── sw.js             # Service Worker (Cache-First, chạy offline)
-├── icon.svg          # Biểu tượng (cần tạo, xem mục 4)
-├── icon-192.png      # Biểu tượng 192×192 cho Android (cần tạo)
-├── icon-512.png      # Biểu tượng 512×512 cho Android (cần tạo)
+├── profiles.js       # Hồ sơ phân nhóm lâm sàng (Baseline, COPD, ARDS, Hen)
+├── devices.js        # Thông số kỹ thuật 5 dòng máy thở phổ biến tại VN
+├── prognosis.js      # Thang điểm tiên lượng tử vong (SOFA, SOFA-2, APACHE II)
+├── emergency.js      # Công cụ cấp cứu: MAP, Shock Index, RSI, Bơm tiêm điện vận mạch/an thần
+├── vent-tools.js     # Công cụ chuyên sâu máy thở: ARDSNet PEEP/FiO2, Raw, bình Oxy vận chuyển
+├── diagrams.js       # Hệ thống đồ họa SVG y khoa trực quan (100% offline)
+├── icon.svg          # Biểu tượng vector
+├── icon-192.png      # Biểu tượng 192×192 cho Android
+├── icon-512.png      # Biểu tượng 512×512 cho Android
 ├── README.md
 └── TEST_CHECKLIST.md
 ```
@@ -96,7 +102,7 @@ Chi tiết đầy đủ nằm trong `TEST_CHECKLIST.md`.
 Service Worker dùng chiến lược Cache-First, nên khi sửa bất kỳ tệp nào, người dùng sẽ tiếp tục thấy bản cũ cho đến khi cache được thay thế. Quy trình bắt buộc:
 
 1. Sửa tệp cần thay đổi (ví dụ `index.html`).
-2. Mở `sw.js`, đổi `CACHE_VERSION`, ví dụ từ `'v1.5.7'` thành `'v1.5.8'`.
+2. Mở `sw.js`, đổi `CACHE_VERSION`, ví dụ từ `'v1.10.0'` thành `'v1.11.0'`.
 3. Đồng bộ số phiên bản trong `index.html` (dòng chú thích phía trên thẻ `<style>`) và trong chân trang.
 4. Triển khai lên host.
 
@@ -112,10 +118,10 @@ Khi `sw.js` thay đổi, trình duyệt sẽ cài Service Worker mới. Cache c�
 ## 7. Ghi chú về dữ liệu và bảo mật
 
 - Ứng dụng không thu thập họ tên, số bệnh án hay ngày sinh. Không có ô nhập nào cho các thông tin này.
-- Không dùng `localStorage`, `IndexedDB` hay cookie. Ứng dụng chỉ dùng `sessionStorage` để phục hồi dữ liệu không định danh trong tab hiện tại sau khi tải lại; dữ liệu được xóa khi đóng tab, hết thời hạn hoặc người dùng bấm "Xóa dữ liệu phiên này".
+- Dữ liệu thông số ca bệnh chỉ lưu tạm trong `sessionStorage` của tab hiện tại để khôi phục sau khi vô tình tải lại trang; dữ liệu tự hủy sau 2 giờ hoặc khi bấm "Xóa dữ liệu phiên này".
+- `localStorage` chỉ lưu bộ đếm số liệu ẩn danh tổng hợp (`vent-assist-stats-v1`) gồm các con số thống kê tần suất sử dụng (số phiên, hoàn thành checklist, số lần nối máy, cảnh báo đỏ...) phục vụ viết báo cáo sáng kiến cải tiến kỹ thuật bệnh viện. Dữ liệu này không chứa bất kỳ định danh bệnh nhân nào, lưu hoàn toàn tại máy trạm và có thể bấm xóa/đặt lại bất kỳ lúc nào.
 - `sw.js` chỉ lưu tệp tĩnh của ứng dụng. Không lưu dữ liệu người dùng nhập.
-- Không gửi dữ liệu ra ngoài. Ứng dụng không có phân tích (analytics) hay theo dõi.
-- Nếu cần ghi nhận lịch sử sử dụng cho mục đích kiểm định, phải thiết kế riêng và tuân thủ Nghị định 13/2023/NĐ-CP. Không thêm vào phiên bản này.
+- Không gửi dữ liệu ra ngoài. Ứng dụng không gọi API ngoài hay dịch vụ theo dõi từ xa.
 
 ---
 

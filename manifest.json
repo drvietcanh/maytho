@@ -1,7 +1,7 @@
 {
   "name": "Hỗ Trợ Cài Đặt Máy Thở Cấp Cứu (Emergency Vent Assist)",
   "short_name": "Vent Assist",
-  "description": "Đề xuất hỗ trợ cài đặt máy thở TECME Neumovent TS cho người lớn. Chưa phê duyệt. Không thay thế phán đoán lâm sàng.",
+  "description": "Hỗ trợ cài đặt ban đầu máy thở cấp cứu cho người lớn (Neumovent TS, PB 840, Dräger Evita, Mindray SV300, Hamilton-C1). Tham khảo lâm sàng, không thay thế phán đoán y khoa.",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",
@@ -14,6 +14,18 @@
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
