@@ -96,9 +96,17 @@ window.EMERGENCY_CALC = (function () {
     var usePbwForRoc = isFinite(pbwVal) && pbwVal > 0 && w > pbwVal * 1.2;
     var rocWeight = usePbwForRoc ? pbwVal : w;
     var isShock = !!shock;
+    var obeseNote = usePbwForRoc ? ' (Béo phì > 120% PBW: cân nhắc chỉnh liều khởi mê theo IBW/AdjBW).' : '';
 
-    function fmtRange(low, high, unit) {
-      return Math.round(low) + '–' + Math.round(high) + ' ' + unit;
+    function fmtRange(low, high, unit, maxCap) {
+      var l = Math.round(low);
+      var h = Math.round(high);
+      if (maxCap && h > maxCap) {
+        l = Math.min(l, maxCap);
+        h = maxCap;
+        return (l === h ? l + ' ' + unit : l + '–' + h + ' ' + unit) + ' (liều trần ' + maxCap + ' ' + unit + ')';
+      }
+      return l + '–' + h + ' ' + unit;
     }
 
     return [
@@ -108,27 +116,27 @@ window.EMERGENCY_CALC = (function () {
         doseRange: isShock ? '0.75–1.0 mg/kg' : '1.0–2.0 mg/kg',
         calcText: isShock ? fmtRange(0.75 * w, 1.0 * w, 'mg') : fmtRange(1.0 * w, 2.0 * w, 'mg'),
         priority: 'prefer',
-        note: isShock
+        note: (isShock
           ? 'Ưu tiên hàng đầu khi sốc/tụt HA hoặc co thắt phế quản (giữ trương lực giao cảm).'
-          : 'Khởi mê ổn định huyết động, giãn phế quản; thận trọng khi tăng huyết áp/xuất huyết não nặng.'
+          : 'Khởi mê ổn định huyết động, giãn phế quản; thận trọng khi tăng huyết áp/xuất huyết não nặng.') + obeseNote
       },
       {
         name: 'Etomidate',
         group: 'Khởi mê',
-        doseRange: '0.2–0.3 mg/kg',
-        calcText: fmtRange(0.2 * w, 0.3 * w, 'mg'),
+        doseRange: '0.2–0.3 mg/kg (tối đa 30 mg)',
+        calcText: fmtRange(0.2 * w, 0.3 * w, 'mg', 30),
         priority: 'prefer',
-        note: 'Trung tính về huyết động, ưu tiên khi sốc hoặc bệnh mạch vành/tăng áp lực nội sọ.'
+        note: 'Trung tính về huyết động, ưu tiên khi sốc hoặc bệnh mạch vành/tăng áp lực nội sọ.' + obeseNote
       },
       {
         name: 'Midazolam',
         group: 'Khởi mê',
-        doseRange: isShock ? '0.05–0.1 mg/kg (giảm liều)' : '0.1–0.2 mg/kg',
-        calcText: isShock ? fmtRange(0.05 * w, 0.1 * w, 'mg') : fmtRange(0.1 * w, 0.2 * w, 'mg'),
+        doseRange: (isShock ? '0.05–0.1 mg/kg (giảm liều)' : '0.1–0.2 mg/kg') + ' (tối đa 10 mg)',
+        calcText: isShock ? fmtRange(0.05 * w, 0.1 * w, 'mg', 10) : fmtRange(0.1 * w, 0.2 * w, 'mg', 10),
         priority: isShock ? 'caution' : 'standard',
-        note: isShock
+        note: (isShock
           ? 'Cảnh báo: Gây giãn mạch và hạ huyết áp; giảm liều hoặc tránh nếu có Ketamine/Etomidate.'
-          : 'Khởi phát chậm hơn Etomidate/Propofol; theo dõi tụt HA sau tiêm.'
+          : 'Khởi phát chậm hơn Etomidate/Propofol; theo dõi tụt HA sau tiêm.') + obeseNote
       },
       {
         name: 'Propofol',
@@ -136,15 +144,15 @@ window.EMERGENCY_CALC = (function () {
         doseRange: '1.0–1.5 mg/kg',
         calcText: fmtRange(1.0 * w, 1.5 * w, 'mg'),
         priority: isShock ? 'avoid' : 'standard',
-        note: isShock
+        note: (isShock
           ? 'TRÁNH DÙNG khi tụt HA / sốc (gây tụt huyết áp nặng và ức chế cơ tim).'
-          : 'Chỉ dùng khi huyết động hoàn toàn ổn định; chuẩn bị sẵn vận mạch/dịch truyền.'
+          : 'Chỉ dùng khi huyết động hoàn toàn ổn định; chuẩn bị sẵn vận mạch/dịch truyền.') + obeseNote
       },
       {
         name: 'Fentanyl',
         group: 'Giảm đau hỗ trợ',
-        doseRange: isShock ? '0.5–1.0 mcg/kg (giảm 50%)' : '1.0–2.0 mcg/kg',
-        calcText: isShock ? fmtRange(0.5 * w, 1.0 * w, 'mcg') : fmtRange(1.0 * w, 2.0 * w, 'mcg'),
+        doseRange: (isShock ? '0.5–1.0 mcg/kg (giảm 50%)' : '1.0–2.0 mcg/kg') + ' (tối đa 200 mcg)',
+        calcText: isShock ? fmtRange(0.5 * w, 1.0 * w, 'mcg', 200) : fmtRange(1.0 * w, 2.0 * w, 'mcg', 200),
         priority: isShock ? 'caution' : 'standard',
         note: isShock
           ? 'Cân nhắc giảm 50% liều hoặc bỏ qua khi đang tụt HA/sốc để tránh mất trương lực giao cảm.'
@@ -161,8 +169,8 @@ window.EMERGENCY_CALC = (function () {
       {
         name: 'Succinylcholine',
         group: 'Giãn cơ (Thay thế)',
-        doseRange: '1.0–1.5 mg/kg',
-        calcText: fmtRange(1.0 * w, 1.5 * w, 'mg'),
+        doseRange: '1.0–1.5 mg/kg (tối đa 150 mg)',
+        calcText: fmtRange(1.0 * w, 1.5 * w, 'mg', 150),
         priority: 'standard',
         note: 'Chống chỉ định: tăng K⁺ máu, bỏng/chấn thương dập nát > 24h, liệt/tổn thương tủy sống, tiền sử tăng thân nhiệt ác tính.'
       }
@@ -201,21 +209,21 @@ window.EMERGENCY_CALC = (function () {
         mix: '500 mcg / 50 mL NaCl 0.9% (10 mcg/mL)',
         doseRange: '25–100 mcg/giờ (bolus 25–50 mcg)',
         rateRange: '2.5–10.0 mL/giờ',
-        caution: 'Ưu tiên giảm đau trước khi tăng liều an thần (chiến lược Analgesia-First / PADIS).'
+        caution: 'Ưu tiên giảm đau trước an thần (PADIS); tiêm bolus chậm tránh cứng thành ngực (chest-wall rigidity).'
       },
       {
         name: 'Midazolam (An thần)',
         mix: '50 mg / 50 mL NaCl 0.9% (1 mg/mL)',
         doseRange: '1–5 mg/giờ (0.02–0.1 mg/kg/giờ)',
         rateRange: '1.0–5.0 mL/giờ',
-        caution: 'Dễ tích lũy ở suy thận/người cao tuổi; chuẩn độ theo RASS mục tiêu.'
+        caution: 'Tránh truyền liên tục thường quy khi có Propofol/Dexmedetomidine (PADIS 2018/2025: tăng mê sảng, kéo dài thở máy); dễ tích lũy ở suy thận.'
       },
       {
         name: 'Propofol 1% (An thần)',
         mix: 'Nguyên chất 10 mg/mL (lọ 50 mL / 20 mL)',
         doseRange: '5–50 mcg/kg/phút (theo ' + Math.round(w) + ' kg)',
         rateRange: propMinMlH.toFixed(1) + '–' + propMaxMlH.toFixed(1) + ' mL/giờ',
-        caution: 'CHỈ DÙNG KHI HUYẾT ĐỘNG ỔN ĐỊNH; rất dễ gây hạ huyết áp.'
+        caution: 'CHỈ DÙNG KHI HUYẾT ĐỘNG ỔN ĐỊNH; nguy cơ PRIS (> 50 mcg/kg/phút hoặc > 48 giờ) và thay dây/chai mỗi 12 giờ.'
       }
     ];
   }

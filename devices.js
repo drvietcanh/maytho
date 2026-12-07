@@ -16,6 +16,10 @@ window.VENT_DEVICES = [
     inspHoldKey: 'Phím [Insp Pause] (giữ ≤ 7 giây để đọc Pplat)',
     expHoldKey: 'Phím [Exp Pause] (giữ để đọc Auto-PEEP)',
     airSource: 'Cần nguồn Oxy và Khí nén trung tâm (hoặc máy nén khí ngoài)',
+    alarmPmaxName: 'Pmax',
+    pre1Text: 'Chọn nhóm bệnh nhân trong 30 giây sau bật máy; tránh chế độ khẩn cấp',
+    pre2Text: 'Nguồn điện, pin; không có báo động "Defective Battery"',
+    pre3Text: 'O₂, khí nén trung tâm/máy nén; Ambu có túi và O₂ tại giường',
     manualRef: 'Operator\'s Manual TECME Neumovent TS'
   },
   {
@@ -23,15 +27,19 @@ window.VENT_DEVICES = [
     name: 'Puritan Bennett 840 / 980 (PB 840)',
     shortName: 'PB 840 / 980',
     origin: 'Medtronic / Phổ biến hàng đầu tại ICU & Cấp cứu BV tuyến tỉnh & Trung ương',
-    modeName: '(A/C) - VCV',
-    modeDescription: 'Volume Control Assist/Control (chọn A/C -> VCV trên giao diện)',
+    modeName: 'A/C - VC (VCV)',
+    modeDescription: 'Volume Control Assist/Control (chọn A/C -> VC trên giao diện)',
     vtFormat: 'Cài trực tiếp thể tích VT theo mL (trên phím xoay / màn hình)',
     flowTiming: 'Cài Peak Flow (Vmax 40–60 L/phút) và dạng sóng Decelerating (giảm dần) hoặc Square (vuông)',
     trigger: 'V-sens (Flow trigger 2–3 L/phút) hoặc P-sens (1–2 cmH₂O)',
     pmaxNote: 'Báo động [High Ckt Press] (Pmax) cài 40 cmH₂O',
-    inspHoldKey: 'Phím cứng [Inspiratory Hold] trên thanh điều khiển dưới',
-    expHoldKey: 'Phím cứng [Expiratory Hold] trên thanh điều khiển dưới',
+    inspHoldKey: 'Phím cứng [INSP PAUSE] trên thanh điều khiển dưới',
+    expHoldKey: 'Phím cứng [EXP PAUSE] trên thanh điều khiển dưới',
     airSource: 'Cần nguồn Oxy và Khí nén áp lực cao (2.8–6 bar) hoặc máy nén PB 806',
+    alarmPmaxName: 'High Ckt Press',
+    pre1Text: 'Hoàn tất SST (kiểm tra nhanh trước nối); đặt chế độ A/C - VC (VCV)',
+    pre2Text: 'Nguồn điện AC, pin dự phòng BPS sẵn sàng; không báo lỗi pin',
+    pre3Text: 'O₂ và Khí nén áp lực cao; Ambu có túi và O₂ tại giường',
     manualRef: 'Puritan Bennett 840 Series Ventilator System Operator\'s Manual'
   },
   {
@@ -48,6 +56,10 @@ window.VENT_DEVICES = [
     inspHoldKey: 'Phím [Insp. Hold] hoặc đọc trực tiếp Pplat nếu bật Tpause 10–20%',
     expHoldKey: 'Phím [Exp. Hold] hoặc menu Special Procedure -> PEEPi',
     airSource: 'Cần nguồn khí nén trung tâm hoặc máy nén khí MedAir chuyên dụng',
+    alarmPmaxName: 'Paw High',
+    pre1Text: 'Kiểm tra thiết bị (Device Check); chọn Người lớn & mode VC-AC / IPPV',
+    pre2Text: 'Nguồn điện lưới, pin trong đầy; không có cảnh báo nguồn',
+    pre3Text: 'O₂ và Khí nén trung tâm/MedAir; Ambu có túi và O₂ tại giường',
     manualRef: 'Dräger Evita Series Instructions for Use'
   },
   {
@@ -64,6 +76,10 @@ window.VENT_DEVICES = [
     inspHoldKey: 'Menu [Special Functions] -> chọn [Insp Hold]',
     expHoldKey: 'Menu [Special Functions] -> chọn [Exp Hold]',
     airSource: 'Tích hợp Turbine khí độc lập, CHỈ CẦN OXY (không cần máy nén khí)',
+    alarmPmaxName: 'Paw High',
+    pre1Text: 'Thực hiện System Check nhanh; chọn Người lớn & chế độ V-A/C',
+    pre2Text: 'Nguồn điện lưới, kiểm tra mức pin trong đủ ≥ 2 giờ',
+    pre3Text: 'Turbine độc lập — chỉ cần nguồn Oxy tường/bình + Ambu có túi dự trữ',
     manualRef: 'Mindray SV300/SV600 Ventilator Operator\'s Manual'
   },
   {
@@ -76,10 +92,14 @@ window.VENT_DEVICES = [
     vtFormat: 'Cài Vt theo mL',
     flowTiming: 'Cài Rate (f), I:E (1:2) hoặc Tinsp, P-ramp (thời gian tăng áp 50–100 ms)',
     trigger: 'Flow trigger (2.0 L/min)',
-    pmaxNote: 'Báo động [Pressure High] cài 40 cmH₂O',
+    pmaxNote: 'Báo động [Pressure High] cài 40 cmH₂O (lưu ý trên (S)CMV/APVcmv máy giới hạn áp lực đỉnh ở Pressure High − 10 = 30 cmH₂O; nếu hụt VT cần báo Hồi sức)',
     inspHoldKey: 'Phím [Tools] -> chọn [Insp Hold] (tối đa 15 giây)',
     expHoldKey: 'Phím [Tools] -> chọn [Exp Hold]',
     airSource: 'Tích hợp Turbine khí tốc độ cao, siêu êm, có pin trong chạy nhiều giờ',
+    alarmPmaxName: 'Pressure High',
+    pre1Text: 'Thực hiện Tightness & Flow Sensor Check; chọn Người lớn & (S)CMV',
+    pre2Text: 'Nguồn điện lưới, kiểm tra pin trong/pin phụ sẵn sàng',
+    pre3Text: 'Turbine độc lập — chỉ cần nguồn Oxy tường/bình + Ambu có túi dự trữ',
     manualRef: 'Hamilton-C1 Operator\'s Manual'
   }
 ];

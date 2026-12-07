@@ -121,57 +121,6 @@ window.VENT_DIAGRAMS = (function () {
     return svgWrap('0 0 360 180', 'Sơ đồ DOPE xử trí tụt oxy hoặc tăng áp lực đường thở đột ngột', body);
   }
 
-  // 4. LEMON: Quy tắc 3-3-2 và Phân độ Mallampati I-IV
-  function lemonMallampatiSvg() {
-    var body =
-      // Nửa trên: 3-3-2
-      '<rect x="8" y="8" width="344" height="76" rx="8" fill="#0b1929" stroke="#38566e" stroke-width="1"/>' +
-      '<text x="180" y="23" text-anchor="middle" fill="#67e8f9" font-size="9.5" font-weight="700">Đánh giá E (3-3-2) — Đường thở dự kiến khó nếu &lt; 3-3-2</text>' +
-      '<rect x="20" y="33" width="98" height="40" rx="6" fill="#102235" stroke="#38bdf8" stroke-width="1"/>' +
-      '<text x="69" y="50" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">≥ 3 khoát</text>' +
-      '<text x="69" y="64" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Há miệng tối đa</text>' +
-      '<rect x="131" y="33" width="98" height="40" rx="6" fill="#102235" stroke="#38bdf8" stroke-width="1"/>' +
-      '<text x="180" y="50" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">≥ 3 khoát</text>' +
-      '<text x="180" y="64" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Cằm – Xương móng</text>' +
-      '<rect x="242" y="33" width="98" height="40" rx="6" fill="#102235" stroke="#38bdf8" stroke-width="1"/>' +
-      '<text x="291" y="50" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">≥ 2 khoát</text>' +
-      '<text x="291" y="64" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Móng – Sụn giáp</text>' +
-
-      // Nửa dưới: Mallampati I - IV
-      '<rect x="8" y="92" width="344" height="90" rx="8" fill="#0b1929" stroke="#38566e" stroke-width="1"/>' +
-      '<text x="180" y="107" text-anchor="middle" fill="#67e8f9" font-size="9.5" font-weight="700">Phân độ Mallampati (Độ III–IV: đặt NKQ khó, gọi hỗ trợ sớm)</text>' +
-
-      // Độ I
-      '<rect x="16" y="114" width="76" height="60" rx="6" fill="#0d2922" stroke="#22c55e" stroke-width="1.2"/>' +
-      '<path d="M 32 146 Q 54 122 76 146" fill="#06101a" stroke="#94a3b8" stroke-width="1.2"/>' +
-      '<path d="M 51 131 L 51 142 Q 54 146 57 142 L 57 131" fill="#fca5a5"/>' +
-      '<text x="54" y="162" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="700">Độ I (Dễ)</text>' +
-      '<text x="54" y="171" text-anchor="middle" fill="#94a3b8" font-size="7.5">Thấy rõ lưỡi gà</text>' +
-
-      // Độ II
-      '<rect x="100" y="114" width="76" height="60" rx="6" fill="#102235" stroke="#38bdf8" stroke-width="1.2"/>' +
-      '<path d="M 116 146 Q 138 124 160 146" fill="#06101a" stroke="#94a3b8" stroke-width="1.2"/>' +
-      '<path d="M 135 133 L 135 139 Q 138 142 141 139 L 141 133" fill="#fca5a5"/>' +
-      '<ellipse cx="138" cy="146" rx="18" ry="5" fill="#9f1239" fill-opacity="0.7"/>' +
-      '<text x="138" y="162" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">Độ II</text>' +
-      '<text x="138" y="171" text-anchor="middle" fill="#94a3b8" font-size="7.5">Thấy 1 phần lưỡi gà</text>' +
-
-      // Độ III
-      '<rect x="184" y="114" width="76" height="60" rx="6" fill="#2d1e0c" stroke="#f59e0b" stroke-width="1.2"/>' +
-      '<path d="M 200 146 Q 222 126 244 146" fill="#06101a" stroke="#94a3b8" stroke-width="1.2"/>' +
-      '<ellipse cx="222" cy="143" rx="20" ry="7" fill="#9f1239" fill-opacity="0.85"/>' +
-      '<text x="222" y="162" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">Độ III (Khó)</text>' +
-      '<text x="222" y="171" text-anchor="middle" fill="#fde68a" font-size="7.5">Chỉ thấy nền lưỡi gà</text>' +
-
-      // Độ IV
-      '<rect x="268" y="114" width="76" height="60" rx="6" fill="#2b161b" stroke="#f87171" stroke-width="1.3"/>' +
-      '<path d="M 284 146 Q 306 128 328 146" fill="#06101a" stroke="#94a3b8" stroke-width="1.2"/>' +
-      '<ellipse cx="306" cy="141" rx="21" ry="9" fill="#be123c" fill-opacity="0.9"/>' +
-      '<text x="306" y="162" text-anchor="middle" fill="#f87171" font-size="9" font-weight="700">Độ IV (Rất khó)</text>' +
-      '<text x="306" y="171" text-anchor="middle" fill="#fecaca" font-size="7.5">Chỉ thấy khẩu cái</text>';
-    return svgWrap('0 0 360 190', 'Minh họa đánh giá đường thở khó LEMON theo quy tắc 3-3-2 và phân độ Mallampati từ I đến IV', body);
-  }
-
   // 5. Lưu đồ xử trí Báo động áp lực cao (Ppeak >= 40)
   function alarmFlowchartSvg() {
     var body =
@@ -199,7 +148,7 @@ window.VENT_DIAGRAMS = (function () {
       '<text x="269" y="151" text-anchor="middle" fill="#f1f5f9" font-size="8.5">• Tràn khí màng phổi / Phù phổi</text>' +
       '<text x="269" y="163" text-anchor="middle" fill="#f1f5f9" font-size="8.5">• Ống vào PQ phải / Auto-PEEP</text>' +
       '<text x="269" y="175" text-anchor="middle" fill="#fca5a5" font-size="8.5" font-weight="700">→ Gọi Hồi sức ngay!</text>';
-    return svgWrap('0 0 360 195', 'Lưu đồ xử trí báo động áp lực cao Ppeak lớn hơn 40 cmH2O bằng cách đo Pplat', body);
+    return svgWrap('0 0 360 195', 'Lưu đồ xử trí báo động áp lực cao Ppeak ≥ 40 cmH₂O bằng cách đo Pplat', body);
   }
 
   // 6. Sóng giữ thở ra (Exp Pause) đo Auto-PEEP
@@ -216,7 +165,7 @@ window.VENT_DIAGRAMS = (function () {
       // Mũi tên Auto-PEEP
       '<line x1="228" y1="52" x2="228" y2="72" stroke="#f87171" stroke-width="2"/>' +
       '<text x="228" y="42" text-anchor="middle" fill="#fecaca" font-size="9" font-weight="700">Total PEEP (vd 11)</text>' +
-      '<text x="310" y="65" text-anchor="middle" fill="#f87171" font-size="8.5" font-weight="700">Auto-PEEP = 6</text>' +
+      '<text x="234" y="65" text-anchor="start" fill="#f87171" font-size="8.5" font-weight="700">Auto-PEEP = 6</text>' +
       '<text x="180" y="108" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Giữ thở ra (Exp Pause) 3–5 giây cuối thì thở ra → Auto-PEEP = Total PEEP − PEEP cài</text>';
     return svgWrap('0 0 360 118', 'Đồ họa đo Auto-PEEP bằng thao tác giữ thở ra Exp Pause', body);
   }
@@ -256,14 +205,15 @@ window.VENT_DIAGRAMS = (function () {
   // 8. Biểu đồ thanh áp lực phổi động (0 - 50 cmH2O)
   function renderPressureBarSvg(params) {
     var p = params || {};
-    var totalPeep = (p.totalPeep !== null && p.totalPeep !== undefined && isFinite(Number(p.totalPeep))) ? Number(p.totalPeep) : null;
-    var pplat = (p.pplat !== null && p.pplat !== undefined && isFinite(Number(p.pplat))) ? Number(p.pplat) : null;
-    var ppeak = (p.ppeak !== null && p.ppeak !== undefined && isFinite(Number(p.ppeak))) ? Number(p.ppeak) : null;
+    var totalPeep = (p.totalPeep !== null && p.totalPeep !== undefined && p.totalPeep !== '' && isFinite(Number(p.totalPeep)) && Number(p.totalPeep) >= 0) ? Number(p.totalPeep) : null;
+    var pplat = (p.pplat !== null && p.pplat !== undefined && p.pplat !== '' && isFinite(Number(p.pplat)) && Number(p.pplat) >= 0) ? Number(p.pplat) : null;
+    var ppeak = (p.ppeak !== null && p.ppeak !== undefined && p.ppeak !== '' && isFinite(Number(p.ppeak)) && Number(p.ppeak) >= 0) ? Number(p.ppeak) : null;
 
     if (pplat === null && ppeak === null) {
-      return svgWrap('0 0 360 52', 'Biểu đồ áp lực phổi chờ nhập dữ liệu',
-        '<rect x="6" y="6" width="348" height="40" rx="6" fill="#0b1929" stroke="#38566e" stroke-dasharray="3 3" stroke-width="1"/>' +
-        '<text x="180" y="29" text-anchor="middle" fill="#94a3b8" font-size="9">Nhập PEEP, Pplat và Ppeak ở trên để xem biểu đồ phân bố áp lực phổi (0–50 cmH₂O)</text>'
+      return svgWrap('0 0 360 62', 'Biểu đồ áp lực phổi chờ nhập dữ liệu',
+        '<rect x="6" y="6" width="348" height="50" rx="6" fill="#0b1929" stroke="#38566e" stroke-dasharray="3 3" stroke-width="1"/>' +
+        '<text x="180" y="27" text-anchor="middle" fill="#94a3b8" font-size="10">Nhập PEEP, Pplat và Ppeak ở trên để xem</text>' +
+        '<text x="180" y="43" text-anchor="middle" fill="#94a3b8" font-size="10">biểu đồ phân bố áp lực phổi (0–50 cmH₂O)</text>'
       );
     }
 
@@ -283,7 +233,7 @@ window.VENT_DIAGRAMS = (function () {
     var xPlat = toX(Math.max(peepVal, platVal));
     var xPeak = toX(Math.max(platVal, peakVal));
 
-    var dp = pplat !== null && totalPeep !== null ? pplat - totalPeep : null;
+    var dp = (pplat !== null && totalPeep !== null && pplat >= totalPeep) ? (pplat - totalPeep) : null;
     var resist = ppeak !== null && pplat !== null ? ppeak - pplat : null;
 
     var platColor = (pplat !== null && pplat > 30) ? '#dc2626' : (dp !== null && dp > 15 ? '#d97706' : '#16a34a');
@@ -293,42 +243,81 @@ window.VENT_DIAGRAMS = (function () {
     var x40 = toX(40);
 
     var body =
-      '<text x="18" y="15" fill="#94a3b8" font-size="8.5" font-weight="700">Thang áp lực đường thở &amp; phế nang (cmH₂O)</text>' +
+      '<text x="18" y="14" fill="#94a3b8" font-size="10" font-weight="700">Thang áp lực đường thở &amp; phế nang (cmH₂O)</text>' +
       // Thanh nền 0-50
-      '<rect x="' + left + '" y="36" width="' + width + '" height="22" rx="4" fill="#102235" stroke="#38566e" stroke-width="1"/>' +
+      '<rect x="' + left + '" y="38" width="' + width + '" height="22" rx="4" fill="#102235" stroke="#38566e" stroke-width="1"/>' +
       // Đoạn 1: Total PEEP
-      (xPeep > x0 ? '<rect x="' + x0 + '" y="36" width="' + (xPeep - x0) + '" height="22" fill="#0284c7"/>' : '') +
+      (xPeep > x0 ? '<rect x="' + x0 + '" y="38" width="' + (xPeep - x0) + '" height="22" fill="#0284c7"/>' : '') +
       // Đoạn 2: Driving Pressure (Pplat - Total PEEP)
-      (pplat !== null && xPlat > xPeep ? '<rect x="' + xPeep + '" y="36" width="' + (xPlat - xPeep) + '" height="22" fill="' + platColor + '"/>' : '') +
+      (pplat !== null && xPlat > xPeep
+        ? (totalPeep === null
+            ? '<rect x="' + xPeep + '" y="38" width="' + (xPlat - xPeep) + '" height="22" fill="#475569" fill-opacity="0.45" stroke="#94a3b8" stroke-dasharray="3 2" stroke-width="1"/>'
+            : '<rect x="' + xPeep + '" y="38" width="' + (xPlat - xPeep) + '" height="22" fill="' + platColor + '"/>')
+        : '') +
       // Đoạn 3: Sức cản (Ppeak - Pplat)
-      (ppeak !== null && xPeak > xPlat ? '<rect x="' + xPlat + '" y="36" width="' + (xPeak - xPlat) + '" height="22" fill="' + peakColor + '"/>' : '') +
+      (ppeak !== null && xPeak > xPlat ? '<rect x="' + xPlat + '" y="38" width="' + (xPeak - xPlat) + '" height="22" fill="' + peakColor + '"/>' : '') +
       // Mốc 30 và 40 cmH2O
-      '<line x1="' + x30 + '" y1="26" x2="' + x30 + '" y2="66" stroke="#f87171" stroke-dasharray="3 2" stroke-width="1.5"/>' +
-      '<text x="' + x30 + '" y="24" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="700">Pplat ≤ 30</text>' +
-      '<line x1="' + x40 + '" y1="26" x2="' + x40 + '" y2="66" stroke="#fbbf24" stroke-dasharray="3 2" stroke-width="1.5"/>' +
-      '<text x="' + x40 + '" y="24" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">Pmax 40</text>' +
+      '<line x1="' + x30 + '" y1="31" x2="' + x30 + '" y2="68" stroke="#f87171" stroke-dasharray="3 2" stroke-width="1.5"/>' +
+      '<text x="' + x30 + '" y="29" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Pplat ≤ 30</text>' +
+      '<line x1="' + x40 + '" y1="31" x2="' + x40 + '" y2="68" stroke="#fbbf24" stroke-dasharray="3 2" stroke-width="1.5"/>' +
+      '<text x="' + x40 + '" y="29" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Pmax 40</text>' +
       // Mốc 0 và 50
-      '<text x="' + left + '" y="70" text-anchor="middle" fill="#94a3b8" font-size="8">0</text>' +
-      '<text x="' + (left + width) + '" y="70" text-anchor="middle" fill="#94a3b8" font-size="8">50</text>' +
+      '<text x="' + left + '" y="73" text-anchor="middle" fill="#94a3b8" font-size="10">0</text>' +
+      '<text x="' + (left + width) + '" y="73" text-anchor="middle" fill="#94a3b8" font-size="10">50</text>' +
       // Chú giải số liệu
-      '<text x="180" y="90" text-anchor="middle" fill="#f1f5f9" font-size="9" font-weight="700">' +
+      '<text x="180" y="94" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="700">' +
         'Total PEEP ' + (totalPeep !== null ? totalPeep : '—') +
         ' · ΔP ' + (dp !== null ? dp : '—') +
         ' · Pplat ' + (pplat !== null ? pplat : '—') +
         ' · Ppeak ' + (ppeak !== null ? ppeak : '—') + ' cmH₂O' +
       '</text>';
 
-    return svgWrap('0 0 360 102', 'Biểu đồ phân bố áp lực đường thở từ 0 đến 50 cmH2O', body);
+    return svgWrap('0 0 360 104', 'Biểu đồ phân bố áp lực đường thở từ 0 đến 50 cmH2O', body);
+  }
+
+  // 9. Sơ đồ 4 bước sàng lọc cai máy & SBT
+  function weaningSbtSvg() {
+    var body =
+      '<rect x="8" y="8" width="164" height="84" rx="7" fill="#0c2d3e" stroke="#38bdf8" stroke-width="1.3"/>' +
+      '<text x="90" y="25" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="800">1. Sàng lọc</text>' +
+      '<text x="90" y="42" text-anchor="middle" fill="#f1f5f9" font-size="10">FiO₂ ≤ 40–50% · PEEP ≤ 5–8</text>' +
+      '<text x="90" y="58" text-anchor="middle" fill="#f1f5f9" font-size="10">Huyết động ổn định</text>' +
+      '<text x="90" y="74" text-anchor="middle" fill="#bbf7d0" font-size="10">Có nhịp tự thở</text>' +
+
+      '<line x1="173" y1="50" x2="182" y2="50" stroke="#67e8f9" stroke-width="1.8"/>' +
+      '<polygon points="186,50 180,46 180,54" fill="#67e8f9"/>' +
+
+      '<rect x="188" y="8" width="164" height="84" rx="7" fill="#102235" stroke="#38bdf8" stroke-width="1.3"/>' +
+      '<text x="270" y="25" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="800">2. SBT 30–120p</text>' +
+      '<text x="270" y="42" text-anchor="middle" fill="#f1f5f9" font-size="10">PS 5–8 / PEEP 5</text>' +
+      '<text x="270" y="58" text-anchor="middle" fill="#f1f5f9" font-size="10">hoặc T-piece</text>' +
+      '<text x="270" y="74" text-anchor="middle" fill="#fde68a" font-size="10">Theo dõi f, SpO₂, HA, HR</text>' +
+
+      '<rect x="8" y="104" width="164" height="84" rx="7" fill="#102235" stroke="#22c55e" stroke-width="1.3"/>' +
+      '<text x="90" y="121" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">3. RSBI &amp; Cuff</text>' +
+      '<text x="90" y="138" text-anchor="middle" fill="#bbf7d0" font-size="10" font-weight="700">RSBI &lt; 105</text>' +
+      '<text x="90" y="154" text-anchor="middle" fill="#f1f5f9" font-size="10">Cuff-leak (+)</text>' +
+      '<text x="90" y="170" text-anchor="middle" fill="#f1f5f9" font-size="10">Ho khạc tốt · Ít đờm dãi</text>' +
+
+      '<line x1="173" y1="146" x2="182" y2="146" stroke="#67e8f9" stroke-width="1.8"/>' +
+      '<polygon points="186,146 180,142 180,150" fill="#67e8f9"/>' +
+
+      '<rect x="188" y="104" width="164" height="84" rx="7" fill="#0d2922" stroke="#22c55e" stroke-width="1.4"/>' +
+      '<text x="270" y="121" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">4. Rút ống</text>' +
+      '<text x="270" y="138" text-anchor="middle" fill="#f1f5f9" font-size="10">Hút sạch, rút ống NKQ</text>' +
+      '<text x="270" y="154" text-anchor="middle" fill="#f1f5f9" font-size="10">Thở O₂ hỗ trợ sau rút</text>' +
+      '<text x="270" y="170" text-anchor="middle" fill="#fde68a" font-size="10">Theo dõi rít thanh quản 24h</text>';
+    return svgWrap('0 0 360 196', 'Sơ đồ 4 bước sàng lọc cai máy thở SBT, chỉ số RSBI và rút ống nội khí quản', body);
   }
 
   return {
     pbwMeasureSvg: pbwMeasureSvg,
     airwayVapSvg: airwayVapSvg,
     dopeGridSvg: dopeGridSvg,
-    lemonMallampatiSvg: lemonMallampatiSvg,
     alarmFlowchartSvg: alarmFlowchartSvg,
     expPauseSvg: expPauseSvg,
     workflow3StepsSvg: workflow3StepsSvg,
-    renderPressureBarSvg: renderPressureBarSvg
+    renderPressureBarSvg: renderPressureBarSvg,
+    weaningSbtSvg: weaningSbtSvg
   };
 })();

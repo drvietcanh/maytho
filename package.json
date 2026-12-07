@@ -1,7 +1,7 @@
 {
   "name": "emergency-vent-assist",
   "private": true,
-  "version": "1.11.1",
+  "version": "1.16.0",
   "type": "module",
   "scripts": {
     "test": "node --test",

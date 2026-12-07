@@ -390,3 +390,104 @@
 - Căn giữa nhãn `Ngưỡng Pplat 30 cmH₂O` trên nền tối giữa 2 đường sóng ở Hình 2 (`#m-waveforms`) và dịch nhãn `Auto-PEEP = 6` sang `x=310` ở Hình 5 (`expPauseSvg` trong `diagrams.js`) để không cắt qua nét vẽ.
 - Tăng phiên bản PWA lên `1.11.1` (`sw.js`, `package.json`, `index.html`, `smoke.test.mjs`).
 - `npm test`: 11/11 đạt; `npm run build`: đạt.
+
+## 06/12/2026 — Rà soát, Sửa lỗi & Chuyên sâu Vận hành Máy thở 1.12.0
+
+- **Khắc phục 3 lỗi phát hiện qua rà soát mã nguồn:**
+  1. Sửa lỗi tính sai sức cản đường thở `Raw`: bổ sung ô nhập `in-flow-set` (Peak Flow cài trên máy, L/phút) trong Tab 2; không còn dùng `flowMin` gợi ý (~19 L/phút) làm mẫu số gây thổi phồng `Raw`.
+  2. Đồng bộ Checklist Tab 1 (`pre1`, `pre2`, `pre3`) theo đúng từng dòng máy thở trong [devices.js](devices.js) (ví dụ Mindray SV300/600 & Hamilton-C1 hiển thị rõ Turbine độc lập chỉ cần Oxy, không cần khí nén).
+  3. Đồng bộ hướng dẫn thao tác đo `Pplat` & `Auto-PEEP` (`#read-hold-hint`) tại Tab 2 theo phím bấm thực tế của máy đang chọn.
+- **Bổ sung 3 tính năng chuyên sâu máy thở:**
+  1. **Bảng Cài đặt Giới hạn Báo động Máy thở (`#m-alarms` & tóm tắt Tab 1):** Tự động tính ngưỡng báo động chuẩn theo `PBW`, `VT`, `f`, `PEEP` và tên báo động trên từng dòng máy (`Pmax`, `High Ckt Press`, `Paw High`, `Pressure High`, `Ppeak Low`, `VE Low/High`, `VTe Low = 80% VT`, `f High`, `Apnea 20s`).
+  2. **Giám sát `mL/kg PBW` & Chu kỳ thở (`Ti / Te / I:E`):** Tính trực tiếp `VT thực tế / PBW` (cảnh báo hổ phách nếu `> 8 mL/kg PBW`) và chu kỳ `Ti / Te / I:E` theo `Peak Flow` hoặc `I:E` cài (cảnh báo đỏ nếu đảo ngược `Te < Ti`, cảnh báo hổ phách nếu `Te < 1.5s` trên COPD/Hen).
+  3. **Sàng lọc Cai máy thở (`SBT`) & Chỉ số `RSBI` (`#m-weaning` + sơ đồ `weaningSbtSvg`):** Đối chiếu nhanh tiêu chí sẵn sàng cai máy từ Tab 2 (`FiO₂ ≤ 50%`, `PEEP ≤ 8`, `SpO₂ ≥ đích`, `SBP/MAP`), checklist 6 bước (bao gồm Cuff-leak test), máy tính `RSBI = f / VT(L)` (`< 105` thuận lợi vs `≥ 105` nguy cơ thất bại cao), và tiêu chí DỪNG SBT ngay lập tức.
+- Tăng phiên bản PWA lên `1.12.0` (`sw.js`, `package.json`, `index.html`, `smoke.test.mjs`).
+- `npm test`: 11/11 đạt; `npm run build`: đạt.
+
+## 07/12/2026 — Khắc phục 12 lỗi kiểm định mô phỏng & bảo mật 1.12.1
+
+- **Bảo mật & Toàn vẹn phiên (`index.html`):**
+  1. Khắc phục Stored XSS trong `renderPrognosisSummary()` bằng DOM API (`textContent`/`createElement`) và kiểm tra chặt chẽ `state.prognosis` trong `normalizeRestoredState()`.
+  2. Bảo toàn `state.isSim` khi tải lại trang và đồng bộ `#sim-banner` + `#toggle-sim-btn` trong `restoreSession()` mà không cộng dồn thống kê `simSessions`.
+  3. Loại bỏ `Object.assign` trực tiếp từ JSON trong `restoreSession()` / `loadStats()`; lọc khóa cho phép, chống `__proto__` pollution, và chuẩn hóa `state.tab` `[0..2]` cùng các mốc thời gian (`intubatedAt`, `specAt`, `calledAt`, `measurementAt`, `escalatedAt`).
+  4. Hoàn thiện `clearSession()` để ẩn `#sim-banner`, đặt lại `#toggle-sim-btn`, xóa `#tr1..tr6`, `#wn1..wn6`, `#rsi-shock`, đặt lại các select trong `#m-prognosis` và gọi `updateTimer()`.
+- **Tính toán & Lâm sàng (`prognosis.js`, `vent-tools.js`, `diagrams.js`, `index.html`):**
+  5. `generateCounselingGuide()` hiển thị đồng thời cả tỷ lệ tử vong SOFA/SOFA-2 và APACHE II khi cả hai cùng có giá trị.
+  6. `calcAlarmLimits()` đảm bảo `veLow < ve`, `veHigh > veLow` cho PBW nhỏ và `ppeakLow < ppeakHigh` khi `pmax` gần `peep`.
+  7. Cập nhật ngưỡng S/F kém nhạy từ `spo2 > 97` thành `spo2 >= 97` trong `renderAfter` (cả có và không có `PaO₂`) và trong `buildSbar()`.
+  8. Hiển thị `Ti ≥ Ttot (không đủ thì thở ra)` khi `te <= 0` thay vì `I:E 1:0`.
+  9. `renderPressureBarSvg()` hiển thị `ΔP —` khi `pplat < totalPeep` hoặc dữ liệu không hợp lệ/âm.
+  10. Giới hạn cảnh báo `shortTe` trong `evaluate()` chỉ áp dụng cho `profile === 'copd'`.
+  11. `renderRsiModal()` và `renderDrugsModal()` hiển thị cảnh báo nội tuyến khi cân nặng ngoài khoảng `[30, 200]` kg phải lùi về `60 kg`.
+  12. `#sim-load-ards` đặt `#clinical-profile` về `'ards'`, `loadSimPreset()` xóa sạch các trường/mốc phiên cũ, `buildFullSummary()` dùng `${cfg.vtMlKg} mL/kg` động, và `#btn-intubate` đặt lại `state.timerExpiredLogged = false`.
+- Tăng phiên bản PWA lên `1.12.1` (`sw.js`, `index.html`, `package.json`, `tests/smoke.test.mjs`, `readme.md`, `PROGRESS.md`).
+
+## 07/12/2026 — Đồng thuận 4 Chuyên gia & Hoàn thiện An toàn Lâm sàng 1.12.2
+
+- **Lâm sàng, Thiết bị & UX 3 giờ sáng (`index.html`, `devices.js`, `diagrams.js`, `vent-tools.js`):**
+  - `A1 [P0]`: Nâng `Ppeak >= 40` khi chưa đo `Pplat` từ `alert-amber` lên `alert-red`.
+  - `A2 [P1]`: Bỏ điều kiện `pplat <= 30 &&` ở cảnh báo sức cản `Ppeak - Pplat >= 8` và bổ sung ghi chú phối hợp trong `#m-troubleshoot`.
+  - `A4 [P1/P2]`: Cảnh báo giới hạn `Pressure High - 10` trên Hamilton `(S)CMV`/`APVcmv`; hiển thị quy đổi `Lít` cho Dräger Evita 2 dura + gợi ý `L → mL` ở Tab 2; chuẩn hóa PB 840 (`A/C - VC (VCV)`, `[INSP PAUSE]`, `[EXP PAUSE]`, `SST`).
+  - `A5 [P1]`: Gắn badge `[MÔ PHỎNG]` cố định trên `.status-bar`, sửa lời nhắc confirm khi bật Mô phỏng, sắp xếp `alert-red` lên đầu `#alert-box`, bấm `#urgent-summary` cuộn tới `#alert-box`, tách nút `#clear-session` ở chân trang.
+  - `P2`: Thêm cảnh báo `VT < 4 mL/kg PBW`, chú thích `(giả định dòng vuông, Tpause = 0)`, hướng dẫn pre-RSI & Auto-PEEP trong `#m-hop`, dịch nhãn `Auto-PEEP = 6` và thanh mờ khi thiếu PEEP trong `diagrams.js`, chặn `pmax <= 0`/`peep < 0` trong `calcAlarmLimits()`.
+- **Dược lâm sàng & Tiên lượng (`emergency.js`, `prognosis.js`, `index.html`):**
+  - `B1 [P1]`: Cảnh báo đỏ khi liều vận mạch `> maxDose` hoặc tốc độ `> 50 mL/giờ` / `> vol`; bổ sung hướng dẫn đường truyền ngoại biên tạm thời và xử trí thoát mạch.
+  - `B2 [P1]`: Trần liều tối đa RSI (Midazolam 10 mg, Succinylcholine 150 mg, Fentanyl 200 mcg, Etomidate 30 mg), lưu ý béo phì `> 120% PBW` và nhắc chọn giới tính/chiều cao khi `pbw() === null`.
+  - `B3 [P1]`: Đồng bộ động `#sofa-resp` & `#sofa-cv` theo `SOFA-2 (2025)` vs `SOFA (1996)` (cùng `autoSuggestSofaFromMeasurements()`), điều kiện hóa cụm từ `"nhiều cơ quan"` và thêm khuyến cáo thống kê quần thể trong `prognosis.js`.
+- **Kỹ thuật, PWA & Bảo mật (`index.html`, `sw.js`, `tests/smoke.test.mjs`):**
+  - `C1 [P1]`: Loại bỏ `innerHTML` ở `#expert-compare`, kiểm tra chặt `state.snapshots` & `state.events` trong `normalizeRestoredState()`.
+  - `C2 [P1]`: `clearSession()` đặt lại `#rsi-weight`, `#vp-weight`, `#vp-drug`, `#o2-*`, `#rsbi-*`, `#sofa-variant`.
+  - `C3 [P2]`: Đưa `self.skipWaiting()` vào trong `event.waitUntil(...)` của `sw.js`, guard `openModal()` & `setHeight()`, định dạng độc lập SOFA/APACHE II trong SBAR/tóm tắt, tăng phiên bản lên `v1.12.2`.
+
+## 07/12/2026 — Đồng bộ Guideline Quốc tế, Phác đồ Bộ Y tế & Thực chiến Cấp cứu 1.13.0
+
+- **Guideline Quốc tế & Bộ Y tế VN (`profiles.js`, `#m-evidence`, `#m-peep-table`, `#m-airway`):**
+  - Cập nhật `profiles.js` & `#m-evidence`: **ESICM 2023** (Grasselli), **ATS 2024** (Qadir — VT 4–8, Pplat ≤ 30, prone ≥ 12–16h khi P/F < 150, chống huy động phế nang kéo dài), **2024 Global Definition of ARDS** (Matthay — `SpO₂/FiO₂ ≤ 315` khi `SpO₂ ≤ 97%`), **GOLD 2025/2026**, **ΔP < 15 cmH₂O (tối ưu ≤ 14)**.
+  - Bổ sung trích dẫn Bộ Y tế VN: **QĐ 1493/QĐ-BYT (2015)**, **QĐ 3671/QĐ-BYT (2012)** (kèm vệ sinh răng miệng Chlorhexidine trong `#m-airway`), **QĐ 3916/QĐ-BYT (2017)**.
+  - Bổ sung **SCCM 2023 RSI**, **PREOXI 2024**, **DEVICE 2023**, **INTUBE 2021**, **PADIS 2025 Focused Update**, **ATS/CHEST Weaning & Subirà JAMA 2019**.
+- **RSI, An thần & Thực chiến Giường bệnh (`emergency.js`, `diagrams.js`, `index.html`):**
+  - `emergency.js`: cảnh báo đẩy nhanh Fentanyl (cứng thành ngực), tránh truyền liên tục Midazolam thường quy (PADIS 2025), cảnh báo Propofol PRIS (`> 50 mcg/kg/phút` hoặc `> 48h`) & thay dây/chai mỗi 12 giờ.
+  - `#m-rsi`, `#m-moans`, `#m-hop`: ưu tiên NIV/HFNC (PREOXI), nâng đầu-thân 20–30° (SCCM 2023), Video Laryngoscopy (DEVICE), không ấn sụn nhẫn thường quy, ETCO₂ dạng sóng tiêu chuẩn vàng; OPA/NPA + bóp bóng 2 người + PEEP valve; test ngắt dây 15–30s phân biệt Auto-PEEP.
+  - `#m-dope`, `#m-troubleshoot`, `#m-waveforms`, `#m-transport`, `#m-weaning`: HMEF ướt/tắc đờm; kinh nghiệm Hen nặng & COPD; bảng 4 dạng bất đồng bộ tại giường; Turbine vs Pneumatic + 3 món bắt buộc vận chuyển; SBT 30p PS 5–8/PEEP 5, RSBI caveat, Cuff-leak test chọn lọc & NIV dự phòng sau rút ống.
+- **Đồng bộ & Chống loãng UI:** Cập nhật `#m-guide`, đồng bộ option tĩnh `#sofa-resp`/`#sofa-cv` + guard `SpO₂ ≤ 98%` cho S/F của SOFA-2 (`autoSuggestSofaFromMeasurements`), thêm ghi chú Hamilton `Pressure High − 10` ở `#m-device-compare`, chuẩn hóa `#pre5`, sửa `aria-label` `diagrams.js`, gom hướng dẫn TM ngoại biên/thoát mạch vào `<details>` trong `#vp-result`, rút gọn mô tả Tab 1/Tab 3, nâng phiên bản lên `v1.13.0`.
+
+## 07/12/2026 — Tối ưu UI 3 giờ sáng, Gợi ý Chỉnh máy An toàn & Hotline Khoa 1.14.0
+
+- **Tab 2 Fast-Core & Gợi ý Chỉnh máy (`index.html`, `vent-tools.js`):**
+  - `U1`: Đặt 4 thông số sinh tử (`in-spo2`, `in-fio2-actual`, `in-ppeak`, `in-pplat`) trong `.fast-core-grid` 2×2 trên đầu `#h-read`, đưa `#alert-box` và `#titration-box` lên ngay bên dưới. Gom 11 trường còn lại vào 2 nhóm thu gọn `<details class="input-group">` (`#grp-mech`, `#grp-hemo`) kèm badge cảnh báo trực tiếp (`#grp-mech-badge`, `#grp-hemo-badge`).
+  - `F1`: Tích hợp `VENT_TOOLS.calcTitrationPlan()` vào `renderAfter()`, render `#titration-box` thuần DOM API an toàn (zero `innerHTML`) với khóa an toàn RR khi Auto-PEEP/Te ngắn, trần PEEP COPD 75–80% Auto-PEEP, và khóa tăng PEEP khi tụt huyết áp (`SBP < 90` / `MAP < 65`).
+- **Chống trùng lặp, Thẩm mỹ & Hotline (`index.html`, `diagrams.js`, `sw.js`):**
+  - `U2 + O2`: Gỡ 5 nút modal trùng lặp khỏi `#derived-metrics`, hiển thị 9 chỉ số dạng `.kpi-grid` có `tabular-nums` và màu ngữ nghĩa; chia `.emergency-grid` theo 3 thời điểm giường bệnh; thay `backdrop-filter` trên `.status-bar` bằng nền đặc `var(--panel-2)`; bỏ `<option value="coordinator">` (ánh xạ dữ liệu cũ về `'general'`); nâng cỡ chữ SVG nhỏ trong `diagrams.js` lên `>= 10`.
+  - `O1`: Thêm modal `#m-ward-config` (lưu `vent-assist-ward-config-v1` trong `localStorage`, zero PII, lọc số điện thoại chặt chẽ), nút gọi nhanh 1 chạm `#urgent-call-link` và `#hotline-icu-link`/`#hotline-esc-link`, pill `#sb-net` (`Online`/`Offline`), và `#pwa-update-toast` chỉ hiện khi không đang cấp cứu (`sw.js` bỏ `self.skipWaiting()` tự động trong `install`).
+  - Nâng phiên bản lên `v1.14.0` (`index.html`, `sw.js`, `package.json`, `tests/smoke.test.mjs`, `PROGRESS.md`, `readme.md`).
+
+## 07/12/2026 — Mô phỏng Chu kỳ thở (Flow ↔ Ti ↔ I:E), Light Mode & In SBAR 1.15.0
+
+- **Mô phỏng Chu kỳ thở 2 chiều (`F2` — `vent-tools.js`, `index.html`):**
+  - Thêm `VENT_TOOLS.calcCycleSim()` hỗ trợ 3 chế độ điều khiển chính (`flow`, `ti`, `ie`) và 2 dạng sóng (`square` vs `ramp ~55%`), tính `VE`, `Ti`, `Te`, `I:E`, `Peak Flow` tương đương và các cờ cảnh báo an toàn (`invalidTi`, `inverse`, `shortTe`, `lowFlow`, `highFlow`).
+  - Thêm modal `#m-cycle-sim` (modal thứ 21) với nút mở tại Tab 1 (`#results`) và Tab 2 (`.emergency-grid` nhóm 2), tự nhận diện núm điều khiển chính theo dòng máy từ `devices.js` (`pb840` → `flow`, `draeger` → `ti`, `neumovent`/`mindray`/`hamilton` → `ie`), thanh tỷ lệ `Ti/Te` và huy hiệu cảnh báo thuần DOM API (zero `innerHTML`).
+- **Giao diện Sáng Tương phản Cao (`U3a` — `index.html`):**
+  - Thêm nút `#toggle-theme-btn` (`Sáng` / `Tối`) trên `<header>`, lưu bền vững trong `localStorage` (`vent-assist-theme-v1`, mặc định `'dark'`, không bị xóa bởi `clearSession()`, zero PII) và đồng bộ `<meta name="theme-color">`.
+  - Bổ sung bộ biến và ghi đè CSS `html[data-theme="light"]` đầy đủ cho toàn bộ badge, alert, modal, card và giữ khung màn hình sóng `.wave-svg` / `.diagram-box svg` nền tối `#06101a`.
+- **In phiếu chuyển giao SBAR (`U3b` — `index.html`):**
+  - Thêm nút `#print-sbar` (`In SBAR`) tại Tab 3 (`#h-sbar`), khung in ẩn `#sbar-print-sheet` thuần DOM API (kèm tên khoa nếu có, dấu `[MÔ PHỎNG]` khi bật mô phỏng, chữ ký bàn giao/tiếp nhận) và `@media print` chuẩn khổ A4.
+- **Phiên bản & Kiểm thử (`v1.15.0`):**
+  - Đồng bộ `v1.15.0` trên `index.html`, `sw.js`, `package.json`, `tests/smoke.test.mjs`, `PROGRESS.md`, `readme.md` và bổ sung test cho `F2 + U3a + U3b`.
+
+## 07/12/2026 — Tinh gọn giao diện, gộp Modal & loại bỏ mã thừa (`v1.16.0`)
+
+- **Loại bỏ hoàn toàn (`prognosis`, `summary`, `stats`, card thừa):**
+  - Xóa `prognosis.js`, bỏ khỏi `index.html`, `sw.js`, `scripts/build.mjs`, `#m-evidence` (mục 10), `#m-prognosis`, `#h-prognosis-sec`, `#open-prognosis`, và toàn bộ logic SOFA/APACHE II; bỏ `'prognosis'` khỏi `allowedStateKeys` trong `restoreSession()`.
+  - Xóa `#m-summary`, `#export-summary-btn`, `buildFullSummary()`, `#m-stats`, `#open-stats` và toàn bộ bộ đếm `STATS_KEY` (giữ `.stats-table` và `.stats-note` CSS).
+  - Xóa `#h-now`, `#h-call`, `#h-dev` (chuyển `#quick-next` xuống cuối `#results`).
+- **Gộp Modal (`21 → 14` modals):**
+  - Gộp `#m-dope` + `#m-troubleshoot` thành `#m-dope` (*Sự cố & Báo động (DOPE)*).
+  - Gộp LEMON/MOANS + tối ưu trước RSI vào `#m-rsi` (xóa `#m-lemon`, `#m-moans`, `lemonMallampatiSvg`).
+  - Gộp theo dõi huyết động sau đặt NKQ vào đầu `#m-drugs` (xóa `#m-hop`).
+- **Tinh gọn 3 Tab & Footer (`19 → 10` cards, Footer 1 hàng 3 nút):**
+  - Tab 1 (4 cards): gộp PBW + Máy thở + Profile vào `Bệnh nhân & Máy thở`; `#results` ngay dưới kèm `#quick-next`; `Checklist trước nối máy`; `Tùy chỉnh Hồi sức (Expert)` thu gọn trong `<details>`.
+  - Tab 2 (1 inline bar + 2 cards): thanh `#btn-intubate` gọn 1 dòng; `Thông số và số đo` (`#derived-metrics` đặt trên `Mốc theo dõi` trong `<details>`); `Xử trí sự cố & Công cụ thở máy` (6 nút không trùng lặp).
+  - Tab 3 (4 cards): gộp `#h-timer` + `#h-call-now`; `Bàn giao SBAR`; `Công cụ hỗ trợ` (3 nút); `Mốc sự kiện` trong `<details>`.
+  - Footer 1 hàng 3 nút: `Nguồn tham khảo`, `Cài đặt khoa`, `Xóa dữ liệu phiên này`.
+- **Phiên bản & Kiểm thử (`v1.16.0`):**
+  - Đồng bộ `v1.16.0` trên `index.html`, `sw.js`, `package.json`, `tests/smoke.test.mjs`, `PROGRESS.md`, `readme.md`.

@@ -102,7 +102,7 @@ Chi tiết đầy đủ nằm trong `TEST_CHECKLIST.md`.
 Service Worker dùng chiến lược Cache-First, nên khi sửa bất kỳ tệp nào, người dùng sẽ tiếp tục thấy bản cũ cho đến khi cache được thay thế. Quy trình bắt buộc:
 
 1. Sửa tệp cần thay đổi (ví dụ `index.html`).
-2. Mở `sw.js`, đổi `CACHE_VERSION`, ví dụ từ `'v1.10.0'` thành `'v1.11.0'`.
+2. Mở `sw.js`, đổi `CACHE_VERSION`, ví dụ từ `'v1.15.0'` thành `'v1.16.0'`.
 3. Đồng bộ số phiên bản trong `index.html` (dòng chú thích phía trên thẻ `<style>`) và trong chân trang.
 4. Triển khai lên host.
 
@@ -119,7 +119,7 @@ Khi `sw.js` thay đổi, trình duyệt sẽ cài Service Worker mới. Cache c�
 
 - Ứng dụng không thu thập họ tên, số bệnh án hay ngày sinh. Không có ô nhập nào cho các thông tin này.
 - Dữ liệu thông số ca bệnh chỉ lưu tạm trong `sessionStorage` của tab hiện tại để khôi phục sau khi vô tình tải lại trang; dữ liệu tự hủy sau 2 giờ hoặc khi bấm "Xóa dữ liệu phiên này".
-- `localStorage` chỉ lưu bộ đếm số liệu ẩn danh tổng hợp (`vent-assist-stats-v1`) gồm các con số thống kê tần suất sử dụng (số phiên, hoàn thành checklist, số lần nối máy, cảnh báo đỏ...) phục vụ viết báo cáo sáng kiến cải tiến kỹ thuật bệnh viện. Dữ liệu này không chứa bất kỳ định danh bệnh nhân nào, lưu hoàn toàn tại máy trạm và có thể bấm xóa/đặt lại bất kỳ lúc nào.
+- `localStorage` chỉ lưu bộ đếm số liệu ẩn danh tổng hợp (`vent-assist-stats-v1`) gồm các con số thống kê tần suất sử dụng (số phiên, hoàn thành checklist, số lần nối máy, cảnh báo đỏ...) phục vụ viết báo cáo sáng kiến cải tiến kỹ thuật bệnh viện, và cấu hình số điện thoại trực khoa (`vent-assist-ward-config-v1`) do đơn vị tự nhập. Dữ liệu này không chứa bất kỳ định danh bệnh nhân nào, lưu hoàn toàn tại máy trạm và có thể bấm xóa/đặt lại bất kỳ lúc nào.
 - `sw.js` chỉ lưu tệp tĩnh của ứng dụng. Không lưu dữ liệu người dùng nhập.
 - Không gửi dữ liệu ra ngoài. Ứng dụng không gọi API ngoài hay dịch vụ theo dõi từ xa.
 
